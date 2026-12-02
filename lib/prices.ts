@@ -50,11 +50,23 @@ async function load(symbol: string, days: number): Promise<DailyClose[]> {
 }
 
 const cached = unstable_cache(load, ["price-history-v1"], { revalidate: 3 * 60 * 60 });
+// The /why pages chart a fixed window in the past, so a day old copy is plenty. A longer cache keeps those pages from
+// being rebuilt every few hours, which counts against Vercel's free plan.
+const cachedDaily = unstable_cache(load, ["price-history-daily-v1"], { revalidate: 24 * 60 * 60 });
 
 /** About `days` trading days of closes, oldest first. Empty when Nasdaq can't answer. */
-export async function getPriceHistory(symbol: string, days = 30): Promise<DailyClose[]> {
+export async function getPriceHistory(symbol: string, days = 30, options: { daily?: boolean } = {}): Promise<DailyClose[]> {
   try {
-    return await cached(symbol.toUpperCase(), days);
+    return await (options.daily ? cachedDaily : cached)(symbol.toUpperCase(), days);
+  } catch {
+    return [];
+  }
+}
+
+/** The same closes without Next's data cache, for API routes that are cached by the CDN instead. */
+export async function loadPriceHistory(symbol: string, days = 30): Promise<DailyClose[]> {
+  try {
+    return await load(symbol.toUpperCase(), days);
   } catch {
     return [];
   }

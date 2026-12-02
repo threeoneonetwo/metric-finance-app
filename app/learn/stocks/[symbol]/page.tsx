@@ -1,15 +1,12 @@
-// Facts come from local data files; the price chart reads Nasdaq's free daily closes (cached for a few hours).
+// Facts come from local data files. The price chart, explainer links and headlines load in the browser (StockLive),
+// so the page itself can stay cached for a week.
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getLearnStock } from "@/db/learn";
-import { listRecentWhyPages } from "@/db/why";
-import { whyHref } from "@/lib/why";
-import { latestHeadlines } from "@/lib/learn/news";
 import { StockLogo } from "@/components/stock-logo";
 import { InstantExplainer } from "@/components/instant-explainer";
-import { PriceChart } from "@/components/price-chart";
-import { getPriceHistory } from "@/lib/prices";
+import { StockLiveChart, StockLiveNews } from "@/components/stock-live";
 import { AsideCta, faqJsonLd, LearnShell, SignupCta, SITE } from "@/components/learn-shell";
 import { TERMS } from "@/lib/learn/terms";
 import { driversFor, findStock, indexableStocks, isIndexable, money, peersOf, sizeInfoFor, sizeLabel, summaryFor, termsFor } from "@/lib/learn/stocks";
@@ -17,8 +14,10 @@ import styles from "../../learn.module.css";
 
 type Props = { params: Promise<{ symbol: string }> };
 
-// The daily Learn job rewrites stock pages; this lets the new text and fresh headlines appear within the hour.
-export const revalidate = 86400;
+// Cached for a week. Crawlers visit thousands of these pages, and every rebuild counts against Vercel's free plan.
+// The daily Learn job clears the cache of the pages it rewrites (learnStockTag), and the daily changing parts load
+// in the browser, so a week old copy is still up to date.
+export const revalidate = 604800;
 
 // The 300 biggest stocks are built ahead of time. Every other US listed stock is built the first time it is visited.
 export function generateStaticParams() {
@@ -51,18 +50,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
+// Loads the saved guide, then prepares the facts, the money and driver lists, the glossary terms and the FAQ list.
 export default async function StockPage({ params }: Props) {
   const entry = findStock((await params).symbol);
   if (!entry) notFound();
   const { stock, name, profile } = entry;
-  const [stored, headlines, whyPages, history] = await Promise.all([
-    getLearnStock(stock.symbol),
-    latestHeadlines(`"${name}" OR ${stock.symbol} stock`, 5),
-    listRecentWhyPages(2000),
-    getPriceHistory(stock.symbol, 30),
-  ]);
-  // The newest "why did it move" page for this stock, if there is one (one shared cached list, so no extra database work per page).
-  const latestWhy = whyPages.find((page) => page.symbol === stock.symbol) ?? null;
+  const stored = await getLearnStock(stock.symbol);
   const written = stored?.content ?? null;
   const facts = stored?.facts ?? null;
   const drivers = written ? { makes: written.makesMoney, moves: written.movesStock } : driversFor(entry);
@@ -102,17 +95,8 @@ export default async function StockPage({ params }: Props) {
       <div className={styles.layout}>
         <div>
       {/* Today's move, explained on request (nothing runs until a visitor clicks, so crawlers don't use it up). */}
-      <PriceChart
-        symbol={stock.symbol}
-        history={history}
-        marks={new Map(whyPages.filter((page) => page.symbol === stock.symbol).map((page) => [page.sessionDate, whyHref(page)]))}
-      />
+      <StockLiveChart slug={entry.slug} symbol={stock.symbol} relatedClass={styles.related} />
       <InstantExplainer from="learn" symbol={stock.symbol} name={name} />
-      {latestWhy && (
-        <p className={styles.related} style={{ margin: "-8px 0 22px" }}>
-          <Link href={whyHref(latestWhy)}>Why {stock.symbol} moved on {latestWhy.explainer.sessionLabel}</Link> · <Link href={`/why/${entry.slug}`}>Every {stock.symbol} explainer</Link>
-        </p>
-      )}
 
       <dl className={styles.facts}>
         <div><dt>Ticker</dt><dd>{stock.symbol}</dd></div>
@@ -149,12 +133,7 @@ export default async function StockPage({ params }: Props) {
         </section>
       )}
 
-      {headlines.length > 0 && (
-        <section className={styles.card}>
-          <h2>In the news lately</h2>
-          <ul>{headlines.map((headline) => <li key={headline.title}>{headline.title}{headline.source ? ` (${headline.source})` : ""}</li>)}</ul>
-        </section>
-      )}
+      <StockLiveNews slug={entry.slug} cardClass={styles.card} />
 
       <div className={styles.ctaInline}>
         <SignupCta

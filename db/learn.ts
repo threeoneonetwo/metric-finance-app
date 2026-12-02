@@ -28,28 +28,30 @@ const cleanStockContent = (content: LearnStockContent): LearnStockContent => ({
   goodToKnow: flatList(content.goodToKnow),
 });
 
-// Cache tags. The daily Learn job calls revalidateTag with these after it saves, so readers see new content right away.
-export const LEARN_STOCKS_TAG = "learn-stocks";
+// Cache tag for articles. The daily Learn job calls revalidateTag with it after it saves, so readers see new content right away.
 export const LEARN_ARTICLES_TAG = "learn-articles";
 const DAY = 86400;
 
-// Neon's free plan bills by the hours the database is awake, and every page render that queries it wakes it up.
-// Bots crawl thousands of stock pages, and most of them have no saved guide, so instead of one query per page we load
-// all saved guides in one go (a few hundred rows) and keep them in Next's data cache for a day.
-const allLearnStocks = unstable_cache(
-  () =>
-    safe([] as (typeof learnStockPages.$inferSelect)[], async () => {
-      const db = getDb();
-      if (!db) return [];
-      return db.select().from(learnStockPages);
-    }),
-  ["learn-stocks-all"],
-  { tags: [LEARN_STOCKS_TAG], revalidate: DAY },
-);
+// Each stock page reads its guide through its own cache entry, tagged with that stock alone, that never expires on a
+// timer. Pages pick up the tags of what they read, so a shared tag would mean refreshing a dozen guides marks all 7,000
+// stock pages stale and crawlers rebuild every one, which uses up Vercel's free plan. The daily Learn job clears just
+// the tags of the stocks it rewrote. Each stock is read from Neon once and then served from the cache, so crawlers
+// don't keep the database awake (Neon's free plan bills by the hours it is awake).
+export const learnStockTag = (symbol: string) => `learn-stock:${symbol}`;
 
-// Fetches the saved guide for one stock symbol, or null if there isn't one yet. Served from the cache above.
+// Throws when the database can't answer, so a hiccup is never cached as "no guide" (the page then uses its template).
+const readLearnStock = async (symbol: string) => {
+  const db = getDb();
+  if (!db) return null;
+  const [row] = await db.select().from(learnStockPages).where(eq(learnStockPages.symbol, symbol)).limit(1);
+  return row ?? null;
+};
+
+// Fetches the saved guide for one stock symbol, or null if there isn't one yet.
 export const getLearnStock = async (symbol: string) => {
-  const row = (await allLearnStocks()).find((entry) => entry.symbol === symbol);
+  const row = await safe(null as (typeof learnStockPages.$inferSelect) | null, () =>
+    unstable_cache(() => readLearnStock(symbol), ["learn-stock-one-v1", symbol], { tags: [learnStockTag(symbol)], revalidate: false })(),
+  );
   // The cache stores dates as text, so turn generatedAt back into a Date.
   return row ? { ...row, generatedAt: new Date(row.generatedAt), content: cleanStockContent(row.content) } : null;
 };

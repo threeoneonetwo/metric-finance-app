@@ -4,10 +4,11 @@ export type Headline = { title: string; source: string | null };
 const decode = (text: string) =>
   text.replace(/<!\[CDATA\[|\]\]>/g, "").replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;/g, "'");
 
-export async function latestHeadlines(query: string, limit = 5): Promise<Headline[]> {
+// "uncached" skips Next's data cache, for API routes that are cached by the CDN instead.
+export async function latestHeadlines(query: string, limit = 5, options: { uncached?: boolean } = {}): Promise<Headline[]> {
   try {
     const response = await fetch(`https://news.google.com/rss/search?q=${encodeURIComponent(query)}&hl=en-US&gl=US&ceid=US:en`, {
-      next: { revalidate: 10800 },
+      ...(options.uncached ? { cache: "no-store" as const } : { next: { revalidate: 10800 } }),
       signal: AbortSignal.timeout(6000),
     });
     if (!response.ok) return [];

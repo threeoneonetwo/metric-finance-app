@@ -66,6 +66,12 @@ Next.js 16 (App Router, React 19, TypeScript), Tailwind + CSS Modules, Drizzle O
 - Headlines (h1, h2) use Bricolage Grotesque, loaded in `app/layout.tsx`; body text stays Arial. Keep small text at 12px or more and muted text no darker than about #8b98b8 on the dark background.
 - Comparisons live at the alphabetical order address; `proxy.ts` 301 redirects the reverse order.
 
+## Vercel free plan (Hobby)
+- The project is on Vercel's free Hobby plan since December 2026, which pauses the site if a monthly limit is passed. The tightest is ISR writes (200K a month). In November, about 376K writes came almost entirely from crawlers rebuilding `/learn/stocks/[symbol]` pages.
+- Rules that keep it low: a page rebuilds as often as the shortest cache it reads (a `fetch` or `unstable_cache` with a 3 hour `revalidate` makes the page rebuild every 3 hours), and a page picks up the tags of everything it reads, so one `revalidateTag` on a shared tag marks every reader stale.
+- So Learn stock pages are cached for a week, read only `getLearnStock` (one cache entry per stock, tag `learn-stock:SYMBOL`, cleared by the daily Learn job for the stocks it rewrote), and load the chart, newest explainer link and headlines in the browser from `/api/stock-live/[symbol]` (`components/stock-live.tsx`), which the CDN caches for 3 hours. Don't add daily changing data back into those pages.
+- Usage lives at Vercel, Team Settings, Usage, and per route under Observability, ISR.
+
 ## SEO
 Homepage title and description target "stocks explained like you're 5" (see `app/page.tsx`). Canonical host is `metricfinance.app` (www redirects to it). Sitemap: `app/sitemap.ts`. AI-crawler summary: `public/llms.txt`. Search Console and Bing Webmaster Tools are used for indexing.
 

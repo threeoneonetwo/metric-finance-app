@@ -54,7 +54,7 @@ export default async function WhyPage({ params }: Props) {
   if (!found) notFound();
   const { entry, page } = found;
   const { explainer } = page;
-  const [history, recent, prices] = await Promise.all([listWhyPagesForSymbol(entry.stock.symbol), listRecentWhyPages(300), getPriceHistory(entry.stock.symbol, 90)]);
+  const [history, recent, prices] = await Promise.all([listWhyPagesForSymbol(entry.stock.symbol), listRecentWhyPages(300), getPriceHistory(entry.stock.symbol, 90, { daily: true })]);
   // The month leading up to this day, plus the few days after it when they exist, so the move sits in context.
   const dayIndex = prices.findIndex((day) => day.date === page.sessionDate);
   const window = dayIndex < 0 ? [] : prices.slice(Math.max(0, dayIndex - 24), dayIndex + 6);
