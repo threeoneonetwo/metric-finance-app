@@ -3,9 +3,9 @@ export function MetricWordmark({ className, style }: { className?: string; style
     <span
       className={className}
       style={{
-        fontFamily: "Arial, Helvetica, sans-serif",
-        fontWeight: 700,
-        letterSpacing: "-0.02em",
+        fontFamily: "var(--font-display), Arial, Helvetica, sans-serif",
+        fontWeight: 800,
+        letterSpacing: "-0.03em",
         whiteSpace: "nowrap",
         color: "#ffffff",
         ...style,
