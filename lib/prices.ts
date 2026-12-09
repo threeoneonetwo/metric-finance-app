@@ -25,7 +25,7 @@ function newYorkNow() {
 async function fetchHistory(symbol: string, assetclass: "stocks" | "etf", days: number): Promise<DailyClose[]> {
   const from = new Date(Date.now() - (days + 10) * 86400000).toISOString().slice(0, 10);
   const response = await fetch(
-    `https://api.nasdaq.com/api/quote/${encodeURIComponent(symbol.replace(".", "/"))}/historical?assetclass=${assetclass}&fromdate=${from}&limit=${days + 10}`,
+    `https://api.nasdaq.com/api/quote/${encodeURIComponent(symbol)}/historical?assetclass=${assetclass}&fromdate=${from}&limit=${days + 10}`,
     { cache: "no-store", headers: { Accept: "application/json", "User-Agent": "Mozilla/5.0" }, signal: AbortSignal.timeout(8000) },
   );
   if (!response.ok) throw new Error(`nasdaq history ${response.status}`);

@@ -1,7 +1,6 @@
 import { NextResponse } from "next/server";
 import { findSubscriberByEmail } from "@/db/subscribers";
 import { gatherBriefFacts } from "@/lib/newsletter/brief-data";
-import { hasFmpConfig } from "@/lib/newsletter/market-data";
 import { hasSesConfig } from "@/lib/newsletter/ses";
 import { sendDigestToSubscriber } from "@/lib/newsletter/send-digest";
 import { hasBriefWriterConfig } from "@/lib/newsletter/write-brief";
@@ -24,7 +23,7 @@ export async function GET(request: Request) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
-  if (!hasFmpConfig() || !hasBriefWriterConfig() || !hasSesConfig()) {
+  if (!hasBriefWriterConfig() || !hasSesConfig()) {
     return NextResponse.json({ error: "Daily send is not fully configured" }, { status: 503 });
   }
 
