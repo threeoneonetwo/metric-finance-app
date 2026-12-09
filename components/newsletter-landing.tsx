@@ -190,9 +190,7 @@ export function NewsletterLanding({ movers = [] }: { movers?: Mover[] }) {
 
         <div className={styles.heroInner}>
           <h1 className={styles.fadeUp} style={{ animationDelay: "0ms" }}>Stocks<br className={styles.mobileBreak} /> explained<br />like you&apos;re 5</h1>
-          <p className={styles.heroCopy}>
-            <strong className={styles.heroLead}>Stay on top of your portfolio.</strong> Pick up to {stocksInWords(limits.stocks)} stocks you own or watch. Every trading day at 5 PM ET we post a short brief on what moved and why, and email you when it&apos;s up. Free.
-          </p>
+          <p className={styles.heroCopy}>Pick up to {stocksInWords(limits.stocks)} stocks you own or watch and every trading day at 5 PM ET we post a short brief on what moved and why.</p>
 
           {/* Daily brief signup: pick up to five stocks (or more for IU emails) and get a brief on them every trading day. */}
           <div id="signup" className={instantStyles.signupBox}>
@@ -248,9 +246,8 @@ export function NewsletterLanding({ movers = [] }: { movers?: Mover[] }) {
       {/* The search: any stock, explained from its last close. "Add to my daily brief" drops it into the signup picker above. */}
       <section id="try" className={instantStyles.trySection}>
         <div className={instantStyles.tryHead}>
-          <span>Free, no signup</span>
-          <h2>What happened to your stock?</h2>
-          <p>Search any US stock and see what happened at the last close, and why, in words anyone can follow.</p>
+          <h2>Stay on top of your portfolio</h2>
+          <p>Search any US stock and see what happened at the last close and why, in words anyone can follow.</p>
         </div>
         <div className={instantStyles.heroSearch}>
           <InstantExplainer from="home" onFollow={follow} />
