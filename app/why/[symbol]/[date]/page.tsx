@@ -8,6 +8,7 @@ import { getWhyPage, listRecentWhyPages, listWhyPagesForSymbol } from "@/db/why"
 import { PageShell, SignupCta, SITE } from "@/components/page-shell";
 import { WhyCard, whyHref } from "@/components/why-card";
 import { PriceChart } from "@/components/price-chart";
+import { ShareCard } from "@/components/share-card";
 import { getPriceHistory } from "@/lib/prices";
 import { findStock } from "@/lib/stock-entry";
 import { direction, isSessionDate, longDate, percentText } from "@/lib/why";
@@ -89,6 +90,8 @@ export default async function WhyPage({ params }: Props) {
         title={`${entry.stock.symbol} around ${explainer.sessionLabel}`}
         marks={new Map(history.map((item) => [item.sessionDate, whyHref(item)]))}
       />
+
+      <ShareCard page="why" path={whyHref(explainer)} headline={explainer.headline} symbol={entry.stock.symbol} />
 
       <SignupCta
         title={`Get ${entry.stock.symbol} explained like this every trading day`}
