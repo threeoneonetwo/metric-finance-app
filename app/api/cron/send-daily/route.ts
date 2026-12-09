@@ -7,7 +7,7 @@ import { trackServerNow } from "@/lib/analytics-server";
 import { hasSesConfig } from "@/lib/newsletter/ses";
 import { sendDigestToSubscriber, type BriefCache } from "@/lib/newsletter/send-digest";
 import { hasBriefWriterConfig } from "@/lib/newsletter/write-brief";
-import { BRIEFS_PAUSED } from "@/lib/newsletter/paused";
+import { briefsPaused } from "@/lib/newsletter/paused";
 
 export const maxDuration = 300;
 
@@ -18,13 +18,13 @@ export async function GET(request: Request) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
-  if (BRIEFS_PAUSED) {
-    return NextResponse.json({ ok: true, skipped: "briefs paused" });
-  }
-
   // Two UTC schedules cover daylight saving; only the one that lands on 5 PM in New York sends.
   if (!isSendHourInNewYork(new Date())) {
     return NextResponse.json({ ok: true, skipped: "not 5 PM in New York" });
+  }
+
+  if (await briefsPaused()) {
+    return NextResponse.json({ ok: true, skipped: "briefs paused until a new reader signs up" });
   }
 
   if (!hasFmpConfig() || !hasBriefWriterConfig() || !hasSesConfig()) {
