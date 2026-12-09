@@ -61,7 +61,7 @@ Next.js 16 (App Router, React 19, TypeScript), Tailwind + CSS Modules, Drizzle O
 - The homepage hero is a stock search (`components/instant-explainer.tsx`, API `/api/instant`, logic `lib/instant/explain.ts`). It explains one stock's last finished trading session from Nasdaq's free daily closes (FMP only as a fallback), so it does not use the FMP allowance. One AI write per stock per session, cached; `INSTANT_DAILY_CAP` (default 150) caps fresh writes per day, plus 20 per visitor per hour. Nothing runs until someone clicks.
 - Every explainer is saved as a page at `/why/[symbol]/[date]` (table `why_pages`, migration `0010_why_pages.sql`, already applied; helpers in `db/why.ts`, all cached under the `why-pages` tag). `/why/[symbol]` lists one stock, `/why` is the hub. Pages have share images and are in the sitemap.
 - After the 5 PM send, `/api/cron/send-daily` runs `refreshWhy()` (`lib/instant/refresh-why.ts`, in `after()`), which writes explainers for the day's biggest movers plus popular stocks and pings IndexNow (`lib/indexnow.ts`). Manual run: `GET /api/cron/why-refresh` with `Authorization: Bearer $CRON_SECRET`.
-- `/why/[symbol]` works for every stock in `data/us-stocks.json`; when a stock has no explainer yet it shows the instant explainer with an email box. The header and footer link to `/why` ("Why stocks moved").
+- `/why/[symbol]` works for every stock in `data/us-stocks.json`; when a stock has no explainer yet it shows the instant explainer with an email box. The footer links to `/why` ("Why stocks moved"); the header does not (removed December 2026).
 - Signups record where they came from (`source` on `signup_submitted`: `home_form`, `instant_home`, `instant_why`; older rows may say `instant_learn`).
 
 ## Charts, movers and look
