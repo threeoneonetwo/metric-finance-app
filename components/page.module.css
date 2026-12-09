@@ -75,10 +75,10 @@
 .searchResults span { color: #9fb0d6; font-size: 15px; }
 
 /* Logos */
-.logo { display: inline-grid; place-items: center; flex: none; width: 36px; height: 36px; overflow: hidden; border-radius: 11px; background: #fff; color: #05070d; font-size: 15px; font-weight: 800; }
-/* Inset so every logo sits inside the white tile with the same margin, instead of touching the rounded corners. */
+.logo { display: inline-grid; place-items: center; flex: none; width: 36px; height: 36px; overflow: hidden; border-radius: 0; background: #fff; color: #05070d; font-size: 15px; font-weight: 800; }
+/* Square white tiles; each logo is inset with the same margin so none touch the edges. */
 .logo img { width: 76%; height: 76%; object-fit: contain; }
-.logoLarge { width: 64px; height: 64px; border-radius: 18px; font-size: 26px; }
+.logoLarge { width: 64px; height: 64px; border-radius: 0; font-size: 26px; }
 .stockHead { display: flex; align-items: center; gap: 18px; margin: 18px 0 6px; }
 .stockHead .h1 { margin: 0; }
 
