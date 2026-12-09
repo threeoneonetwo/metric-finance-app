@@ -11,7 +11,7 @@ import styles from './confirm-email.module.css';
 const FROM_ADDRESS = SENDER_EMAIL;
 
 const STEPS = [
-  { key: 'inbox', title: 'Open your inbox', body: 'Go to the inbox for the email address below. That is where we sent your setup email.', next: 'Next →' },
+  { key: 'inbox', title: 'Open your inbox', body: 'Open the inbox for the address below. We just sent you an email there.', next: 'Next →' },
   { key: 'find', title: 'Find our email', body: `Look for a new message from Metric Finance sent by ${FROM_ADDRESS}. It should be at the top of your inbox.`, next: 'Found it →' },
   { key: 'contacts', title: 'Add us to your contacts', body: `Save ${FROM_ADDRESS} as a contact so your daily briefs always land in your main inbox instead of your spam folder.`, next: 'Done →' },
   { key: 'confirm', title: 'Confirm your email', body: 'Press the confirm button in the email to activate your subscription. You will then land on your dashboard, and your first brief will be on its way.', next: '' },
@@ -91,7 +91,7 @@ export default function ConfirmEmailPage() {
           </div>
 
           <h1 className={styles.heading}>Check your inbox</h1>
-          <p className={styles.lead}>We just sent you an email that sets up your daily brief. Follow the four steps below to finish signing up.</p>
+          <p className={styles.lead}>We just sent you one email. Four quick steps and your daily brief is set up.</p>
 
           <ol className={styles.steps}>
             {STEPS.map((step, index) => {

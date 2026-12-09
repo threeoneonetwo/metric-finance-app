@@ -92,7 +92,7 @@ export default async function WhyPage({ params }: Props) {
 
       <SignupCta
         title={`Get ${entry.stock.symbol} explained like this every trading day`}
-        body="Pick up to five stocks and we post a free brief at 5 PM ET on what moved and why, in plain words."
+        body="Pick up to five stocks and every trading day at 5 PM ET we explain what moved and why, in plain words. Free."
       />
 
       {earlier.length > 0 && (

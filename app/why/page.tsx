@@ -10,7 +10,7 @@ import styles from "@/components/page.module.css";
 export const revalidate = 3600;
 
 export const metadata: Metadata = {
-  title: "Why Did These Stocks Move Today? Explained Like You're 5 | Metric Finance",
+  title: "Why Did These Stocks Move Today? Explained in Plain English | Metric Finance",
   description: "After every trading day we explain the biggest stock moves in plain words: what happened at the close, why it matters and what it doesn't prove.",
   alternates: { canonical: "/why" },
 };
@@ -48,7 +48,7 @@ export default async function WhyHub() {
         </section>
       ))}
 
-      <SignupCta title="Get your own stocks explained every day" body="Pick up to five stocks and we post a free brief at 5 PM ET on what moved and why." />
+      <SignupCta title="Get your own stocks explained every day" body="Pick up to five stocks and every trading day at 5 PM ET we explain what moved and why. Free." />
     </PageShell>
   );
 }

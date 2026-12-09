@@ -5,7 +5,7 @@ import { trackPostHogEvent } from "@/lib/posthog";
 import styles from "./brief-view.module.css";
 
 const SITE = "https://metricfinance.app";
-const MESSAGE = "I use Metric Finance for a free daily brief on why my stocks moved, explained simply. Worth a look:";
+const MESSAGE = "I get a free daily brief on why my stocks moved, in plain English. Worth a look:";
 
 type Channel = "native" | "copy" | "whatsapp" | "sms" | "x";
 
@@ -44,7 +44,7 @@ export function ShareCard({ page }: { page: "brief" }) {
   return (
     <section className={styles.share} aria-label="Share Metric Finance">
       <h2>Know someone who&apos;d like this?</h2>
-      <p>Metric Finance is free. Send a friend the link so they can get their own daily brief.</p>
+      <p>Metric Finance is free. Send a friend the link so they can pick their own stocks.</p>
       <div className={styles.shareButtons}>
         <button type="button" className={styles.primary} onClick={share}>Share</button>
         <button type="button" onClick={copy}>{copied ? "Copied" : "Copy link"}</button>

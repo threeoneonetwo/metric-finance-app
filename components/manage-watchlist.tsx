@@ -37,7 +37,7 @@ export function ManageWatchlist({ token, exp, sig, email, initialPicks, maxPicks
 
   async function save() {
     if (picks.length === 0) {
-      setError("Keep at least one stock, or unsubscribe if you'd rather stop the brief.");
+      setError("Keep at least one stock, or unsubscribe if you'd rather stop getting the brief.");
       return;
     }
 
@@ -81,7 +81,7 @@ export function ManageWatchlist({ token, exp, sig, email, initialPicks, maxPicks
               </div>
             </div>
           )}
-          <h1 className={styles.manageHeading}>Your account</h1>
+          <h1 className={styles.manageHeading}>Your dashboard</h1>
           <p className={styles.manageSub}>
             We email <strong>{email}</strong> when your brief is posted.
           </p>

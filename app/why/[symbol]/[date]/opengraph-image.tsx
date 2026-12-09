@@ -7,7 +7,7 @@ import { isSessionDate, percentText } from "@/lib/why";
 
 export const size = OG_SIZE;
 export const contentType = OG_TYPE;
-export const alt = "Why this stock moved, explained like you're 5 on Metric Finance";
+export const alt = "Why this stock moved, explained in plain English on Metric Finance";
 export const revalidate = 604800;
 
 export default async function Image({ params }: { params: Promise<{ symbol: string; date: string }> }) {

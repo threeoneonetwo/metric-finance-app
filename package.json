@@ -34,7 +34,7 @@
     "tailwindcss": "^4",
     "typescript": "^5"
   },
-  "description": "Metric Finance: a free daily brief that explains up to five US stocks like you're 5, posted every trading day at 5 PM ET.",
+  "description": "Metric Finance: a free daily brief that explains up to five US stocks in plain English, posted every trading day at 5 PM ET.",
   "main": "index.js",
   "directories": {
     "lib": "lib"

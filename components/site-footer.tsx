@@ -18,7 +18,7 @@ export function SiteFooter() {
             <MetricWordmark />
           </Link>
           <p className="mt-3 text-sm leading-6 text-[#8993ab]">
-            Stocks explained like you&apos;re 5.
+            Your stocks, in plain English.
           </p>
         </div>
 

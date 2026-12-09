@@ -1,6 +1,6 @@
 # Metric Finance
 
-Free daily brief, published every trading day at 5 PM ET (after the market closes), that explains a subscriber's chosen US stocks (up to 5) "like you're 5". It is a brief, never call it a newsletter. The brief is posted on the website (`/brief/[id]`, signed link, also listed on the `/manage` dashboard). The daily email is a short preview that links to it: the headline, each stock's move with its one line signal, the one sentence summary and a button to the full brief (`lib/newsletter/render-notification.ts`, light design with dark mode styles, tested for Gmail, Outlook and Apple Mail). The why, the company numbers, the rivals and the question box stay on the site. Live at https://metricfinance.app. Owner: Vansh (vanshpandita11@gmail.com).
+Free daily brief, published every trading day at 5 PM ET (after the market closes), that explains a subscriber's chosen US stocks (up to 5) in plain English. The tagline is "Your stocks, in plain English" (it replaced "Stocks explained like you're 5" in December 2026; don't bring the old line back). It is a brief, never call it a newsletter. The brief is posted on the website (`/brief/[id]`, signed link, also listed on the `/manage` dashboard). The daily email is a short preview that links to it: the headline, each stock's move with its one line signal, the one sentence summary and a button to the full brief (`lib/newsletter/render-notification.ts`, light design with dark mode styles, tested for Gmail, Outlook and Apple Mail). The why, the company numbers, the rivals and the question box stay on the site. Live at https://metricfinance.app. Owner: Vansh (vanshpandita11@gmail.com).
 
 ## Stack
 Next.js 16 (App Router, React 19, TypeScript), Tailwind + CSS Modules, Drizzle ORM on Neon Postgres, Amazon SES for email, Anthropic API for the daily explanations, PostHog + Google Analytics for tracking. Hosted on Vercel.
@@ -76,7 +76,7 @@ Next.js 16 (App Router, React 19, TypeScript), Tailwind + CSS Modules, Drizzle O
 - Usage lives at Vercel, Team Settings, Usage, and per route under Observability, ISR.
 
 ## SEO
-Homepage title and description target "stocks explained like you're 5" (see `app/page.tsx`). Canonical host is `metricfinance.app` (www redirects to it). Sitemap: `app/sitemap.ts`. AI-crawler summary: `public/llms.txt`. Search Console and Bing Webmaster Tools are used for indexing.
+Homepage title and description lead with "Your stocks, in plain English" (see `app/page.tsx`); the share image is `public/og-image-v3.jpg`. Canonical host is `metricfinance.app` (www redirects to it). Sitemap: `app/sitemap.ts`. AI-crawler summary: `public/llms.txt`. Search Console and Bing Webmaster Tools are used for indexing.
 
 ## Known open items
 - The daily brief is paused (December 2026): `BRIEFS_PAUSED` in `lib/newsletter/paused.ts` makes the 5 PM cron (and its /why refresh) and the first brief on email confirmation do nothing. Set it to false and deploy to resume. `/api/test-send` still works for manual tests.

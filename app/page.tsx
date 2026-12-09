@@ -36,9 +36,9 @@ async function loadMovers(): Promise<Mover[]> {
 }
 
 export const metadata: Metadata = {
-  title: "Metric Finance | Stocks explained like you're 5",
+  title: "Metric Finance | Your stocks, in plain English",
   description:
-    "A free daily brief for beginners that explains up to five US stocks like you're 5, shows why each moved at 5 PM ET and answers your follow up questions.",
+    "A free daily brief for beginners. Pick up to five US stocks and every trading day at 5 PM ET we explain what moved and why, in plain English.",
   alternates: { canonical: "https://metricfinance.app/" },
 };
 
@@ -51,7 +51,7 @@ const STRUCTURED_DATA = {
       name: "Metric Finance",
       url: "https://metricfinance.app/",
       logo: "https://metricfinance.app/icon-512.png",
-      description: "Metric Finance explains US stocks like you're 5, in simple words for beginners.",
+      description: "Metric Finance explains US stocks in plain English: what moved, why, and what it means, for beginners.",
       email: "vanshpandita11@gmail.com",
       founder: [
         { "@type": "Person", name: "Yashna", sameAs: "https://www.linkedin.com/in/yashnapandugala/" },
@@ -64,7 +64,7 @@ const STRUCTURED_DATA = {
       name: "Metric Finance",
       url: "https://metricfinance.app/",
       description:
-        "A free daily brief for beginners that explains up to five US stocks like you're 5, shows why each moved at 5 PM ET and answers your follow up questions.",
+        "A free daily brief for beginners. Pick up to five US stocks and every trading day at 5 PM ET we explain what moved and why, in plain English.",
       inLanguage: "en-US",
       publisher: { "@id": "https://metricfinance.app/#organization" },
     },

@@ -20,7 +20,7 @@ type Result = { symbol: string; name: string };
 const QUICK_PICKS = ["NVDA", "TSLA", "AAPL", "AMZN", "PLTR"];
 
 // What we tell people while they wait (it can take a few seconds the first time a stock is asked for).
-const WAIT_LINES = ["Checking the last close", "Reading the latest headlines", "Writing it like you're 5"];
+const WAIT_LINES = ["Checking the last close", "Reading the latest headlines", "Putting it in plain English"];
 
 type Props = {
   /** Where it sits: "home" shows a search box, "why" explains the page's own stock. */
@@ -111,7 +111,7 @@ export function InstantExplainer({ from, symbol: fixedSymbol, name: fixedName, o
         body: JSON.stringify({ email: email.trim(), tickers: [symbol], visitorId: getPostHogVisitorId(), source: `instant_${from}` }),
       });
       if (response.status === 409) {
-        setSignupError("You've already signed up with this email. We just sent a link to your dashboard, where you can add this stock.");
+        setSignupError("You're already signed up with this email. We just sent your dashboard link, where you can add this stock.");
         return;
       }
       if (!response.ok) {
@@ -174,7 +174,7 @@ export function InstantExplainer({ from, symbol: fixedSymbol, name: fixedName, o
           <div className={styles.prompt}>
             <div>
               <strong>What&apos;s up with {fixedSymbol}?</strong>
-              <p>See what happened to {fixedName ?? fixedSymbol} at the last close, and why, in plain words. Takes about ten seconds. Free, no signup.</p>
+              <p>See what {fixedName ?? fixedSymbol} did at the last close, and why, in plain words. Takes about ten seconds. Free, no signup.</p>
             </div>
             <button type="button" className={styles.primary} onClick={() => explain(fixedSymbol)}>
               <Sparkles size={16} /> Explain {fixedSymbol}
@@ -203,7 +203,7 @@ export function InstantExplainer({ from, symbol: fixedSymbol, name: fixedName, o
         {shownSymbol && !loadingSymbol && onFollow && (
           <div className={styles.signup}>
             <strong>Want {shownSymbol} explained {explainer ? "like this " : ""}every trading day?</strong>
-            <p>Pick up to five stocks below and we&apos;ll post a free brief on all of them every trading day at 5 PM ET.</p>
+            <p>Add it to your watchlist above. Pick up to five stocks and get a free brief on all of them every trading day at 5 PM ET.</p>
             <button type="button" className={styles.primary} onClick={() => onFollow({ symbol: shownSymbol, name: explainer?.company ?? shownSymbol, exchange: explainer?.exchange ?? "" })}>
               Add {shownSymbol} to my daily brief <ArrowRight size={15} />
             </button>
@@ -213,7 +213,7 @@ export function InstantExplainer({ from, symbol: fixedSymbol, name: fixedName, o
         {shownSymbol && !loadingSymbol && !onFollow && (
           <form className={styles.signup} onSubmit={(event) => signup(event, shownSymbol)} noValidate>
             <strong>Want {shownSymbol} explained {explainer ? "like this " : ""}every trading day?</strong>
-            <p>We post a free brief at 5 PM ET for {shownSymbol} and up to 4 more stocks you pick. Unsubscribe anytime.</p>
+            <p>Get a free brief every trading day at 5 PM ET on {shownSymbol} and up to four more stocks you pick. Unsubscribe in one click.</p>
             <div className={styles.emailRow}>
               <input
                 type="email"
