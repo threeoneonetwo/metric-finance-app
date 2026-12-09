@@ -1,4 +1,4 @@
-// The daily "why did it move" job. After the 5 PM send it writes explainer pages for the day's biggest movers and the most
+// The daily "why did it move" job. Every weekday at 5 PM ET (its own cron, /api/cron/why-refresh) it writes explainer pages for the day's biggest movers and the most
 // followed stocks, so /why has fresh pages for search engines every trading day, then tells search engines about them.
 import { getInstantExplainer } from "./explain";
 import { fetchGainers, fetchLosers } from "@/lib/instant/fmp-movers";

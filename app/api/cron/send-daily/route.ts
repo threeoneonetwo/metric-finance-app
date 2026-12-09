@@ -1,4 +1,4 @@
-import { after, NextResponse } from "next/server";
+import { NextResponse } from "next/server";
 import { listActiveSubscribers, markSubscribersSent } from "@/db/subscribers";
 import { isSameBriefDay } from "@/lib/newsletter/brief-day";
 import { gatherBriefFacts } from "@/lib/newsletter/brief-data";
@@ -7,7 +7,6 @@ import { trackServerNow } from "@/lib/analytics-server";
 import { hasSesConfig } from "@/lib/newsletter/ses";
 import { sendDigestToSubscriber, type BriefCache } from "@/lib/newsletter/send-digest";
 import { hasBriefWriterConfig } from "@/lib/newsletter/write-brief";
-import { refreshWhy } from "@/lib/instant/refresh-why";
 import { BRIEFS_PAUSED } from "@/lib/newsletter/paused";
 
 export const maxDuration = 300;
@@ -27,16 +26,6 @@ export async function GET(request: Request) {
   if (!isSendHourInNewYork(new Date())) {
     return NextResponse.json({ ok: true, skipped: "not 5 PM in New York" });
   }
-
-  // After the response is sent (so it never delays the brief), write "why did it move" pages for the day's biggest
-  // movers (/why). Its own deadline keeps it inside the time limit.
-  after(async () => {
-    try {
-      console.log("why refresh:", JSON.stringify(await refreshWhy(Date.now() + 200_000)));
-    } catch (error) {
-      console.error("why refresh failed", error);
-    }
-  });
 
   if (!hasFmpConfig() || !hasBriefWriterConfig() || !hasSesConfig()) {
     return NextResponse.json({ error: "Daily send is not fully configured" }, { status: 503 });

@@ -60,7 +60,7 @@ Next.js 16 (App Router, React 19, TypeScript), Tailwind + CSS Modules, Drizzle O
 ## Instant explainers and /why pages
 - The homepage hero is a stock search (`components/instant-explainer.tsx`, API `/api/instant`, logic `lib/instant/explain.ts`). It explains one stock's last finished trading session from Nasdaq's free daily closes (FMP only as a fallback), so it does not use the FMP allowance. One AI write per stock per session, cached; `INSTANT_DAILY_CAP` (default 150) caps fresh writes per day, plus 20 per visitor per hour. Nothing runs until someone clicks.
 - Every explainer is saved as a page at `/why/[symbol]/[date]` (table `why_pages`, migration `0010_why_pages.sql`, already applied; helpers in `db/why.ts`, all cached under the `why-pages` tag). `/why/[symbol]` lists one stock, `/why` is the hub. Pages have share images and are in the sitemap.
-- After the 5 PM send, `/api/cron/send-daily` runs `refreshWhy()` (`lib/instant/refresh-why.ts`, in `after()`), which writes explainers for the day's biggest movers plus popular stocks and pings IndexNow (`lib/indexnow.ts`). Manual run: `GET /api/cron/why-refresh` with `Authorization: Bearer $CRON_SECRET`.
+- Every weekday at 5 PM ET, its own cron (`/api/cron/why-refresh`, two UTC entries in `vercel.json` like the send; only the 5 PM New York run works) calls `refreshWhy()` (`lib/instant/refresh-why.ts`), which writes explainers for the day's biggest movers plus popular stocks and pings IndexNow (`lib/indexnow.ts`). It is independent of the brief, so it keeps running while `BRIEFS_PAUSED` is on. Each run records `why_refresh_run` in PostHog (written, failed, note). Manual run at any time: `GET /api/cron/why-refresh?force=1` with `Authorization: Bearer $CRON_SECRET`. Nothing is posted to social media automatically.
 - `/why/[symbol]` works for every stock in `data/us-stocks.json`; when a stock has no explainer yet it shows the instant explainer with an email box. The footer links to `/why` ("Why stocks moved"); the header does not (removed December 2026).
 - Signups record where they came from (`source` on `signup_submitted`: `home_form`, `instant_home`, `instant_why`; older rows may say `instant_learn`).
 
@@ -79,7 +79,7 @@ Next.js 16 (App Router, React 19, TypeScript), Tailwind + CSS Modules, Drizzle O
 Homepage title and description lead with "Your stocks, in plain English" (see `app/page.tsx`); the share image is `public/og-image-v3.jpg`. Canonical host is `metricfinance.app` (www redirects to it). Sitemap: `app/sitemap.ts`. AI-crawler summary: `public/llms.txt`. Search Console and Bing Webmaster Tools are used for indexing.
 
 ## Known open items
-- The daily brief is paused (December 2026): `BRIEFS_PAUSED` in `lib/newsletter/paused.ts` makes the 5 PM cron (and its /why refresh) and the first brief on email confirmation do nothing. Set it to false and deploy to resume. `/api/test-send` still works for manual tests.
+- The daily brief is paused (December 2026): `BRIEFS_PAUSED` in `lib/newsletter/paused.ts` makes the 5 PM send cron and the first brief on email confirmation do nothing. Set it to false and deploy to resume. `/api/test-send` still works for manual tests.
 - Anthropic API credit needs topping up and auto-reload turned on; a failed daily brief emails the owner.
 
 ## Reader limits (IU students)
