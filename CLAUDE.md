@@ -66,7 +66,7 @@ Next.js 16 (App Router, React 19, TypeScript), Tailwind + CSS Modules, Drizzle O
 
 ## Charts, movers and look
 - Price charts (`components/price-chart.tsx`, server drawn SVG) sit on every /why explainer page; dots link to that stock's /why pages. Prices come from Nasdaq's free daily history in `lib/prices.ts` (cached 3 hours, no FMP calls).
-- The homepage shows "Biggest moves at the last close" for the 16 most popular stocks (`components/movers-strip.tsx`, loaded in `app/page.tsx`, which revalidates every 30 minutes). The dashboard lists the reader's own stocks the same way and groups past briefs by week.
+- The homepage shows "Biggest moves at the last close" for the 16 most popular stocks (`components/movers-strip.tsx`, loaded in `app/page.tsx`, which revalidates every 30 minutes). The dashboard lists the reader's own stocks the same way and groups past briefs by week. Each stock also shows its move since the reader started following it (`getMoveSince` in `lib/prices.ts`), from follow dates in `watchlist_follows` (migration `0011_watchlist_follows.sql`, written by `syncFollows` in `db/follows.ts` on email confirmation and every watchlist save). Reads and writes are best effort: without a row (or before the migration is run) it counts from the date the reader confirmed their email.
 - Headlines (h1, h2) use Bricolage Grotesque, loaded in `app/layout.tsx`; body text stays Arial. Keep small text at 12px or more and muted text no darker than about #8b98b8 on the dark background.
 
 ## Vercel free plan (Hobby)

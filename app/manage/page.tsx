@@ -1,4 +1,5 @@
-import { getLastMoves } from "@/lib/prices";
+import { getLastMoves, getMoveSince } from "@/lib/prices";
+import { listFollows } from "@/db/follows";
 import { OwnerMark } from "@/components/owner-mark";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -56,7 +57,16 @@ export default async function ManagePage({ searchParams }: ManagePageProps) {
     );
   }
 
-  const [briefings, lastMoves] = await Promise.all([listBriefingsForSubscriber(subscriber.id), getLastMoves(subscriber.tickers).catch(() => [])]);
+  const [briefings, lastMoves, follows] = await Promise.all([
+    listBriefingsForSubscriber(subscriber.id),
+    getLastMoves(subscriber.tickers).catch(() => []),
+    listFollows(subscriber.id),
+  ]);
+  // Since you followed: a stock with no saved follow date counts from when the reader confirmed their email.
+  const joined = subscriber.verifiedAt ?? subscriber.createdAt;
+  const sinceMoves = new Map(
+    await Promise.all(subscriber.tickers.map(async (symbol) => [symbol, await getMoveSince(symbol, follows.get(symbol) ?? joined).catch(() => null)] as const)),
+  );
   const limits = limitsFor(subscriber.email);
   const picks = subscriber.tickers.slice(0, limits.stocks).map((symbol) => resolveStock(symbol) ?? { symbol, name: symbol, exchange: "US" });
   await trackServer({
@@ -78,7 +88,7 @@ export default async function ManagePage({ searchParams }: ManagePageProps) {
         maxPicks={limits.stocks}
         moves={subscriber.tickers
           .flatMap((symbol) => lastMoves.find((move) => move.symbol === symbol) ?? [])
-          .map((move) => ({ symbol: move.symbol, name: resolveStock(move.symbol)?.name ?? move.symbol, changePercent: move.changePercent, date: move.date, closes: move.history.map((day) => day.close) }))}
+          .map((move) => ({ symbol: move.symbol, name: resolveStock(move.symbol)?.name ?? move.symbol, changePercent: move.changePercent, date: move.date, closes: move.history.map((day) => day.close), since: sinceMoves.get(move.symbol) ?? null }))}
         briefings={oneBriefPerDay(briefings).map((briefing) => ({
           id: briefing.id,
           tickers: briefing.tickers,

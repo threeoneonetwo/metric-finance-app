@@ -84,3 +84,26 @@ export async function getLastMoves(symbols: string[]) {
   );
   return rows.filter((row) => row !== null).sort((a, b) => Math.abs(b.changePercent) - Math.abs(a.changePercent));
 }
+
+/**
+ * How a stock has done since a reader started following it: from the last close before they followed (or that day's
+ * close, when they followed after 4 PM ET) to the latest close. Null when they followed since the last close or the
+ * history doesn't reach back that far.
+ */
+export async function getMoveSince(symbol: string, followedAt: Date) {
+  const parts = Object.fromEntries(
+    new Intl.DateTimeFormat("en-US", { timeZone: "America/New_York", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", hour12: false })
+      .formatToParts(followedAt)
+      .map((part) => [part.type, part.value]),
+  );
+  const followDay = `${parts.year}-${parts.month}-${parts.day}`;
+  const afterClose = Number(parts.hour) % 24 >= 16;
+  const calendarDays = Math.ceil((Date.now() - followedAt.getTime()) / 86400000);
+  // Rounded up to a week so every reader's dashboard shares a few cached histories instead of one per day count.
+  const days = Math.min(400, Math.ceil((calendarDays + 5) / 7) * 7);
+  const history = await getPriceHistory(symbol, Math.max(30, days));
+  const base = [...history].reverse().find((day) => (afterClose ? day.date <= followDay : day.date < followDay));
+  const last = history.at(-1);
+  if (!base || !last || last.date <= base.date) return null;
+  return { since: base.date, changePercent: ((last.close - base.close) / base.close) * 100 };
+}

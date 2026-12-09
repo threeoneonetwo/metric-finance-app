@@ -2,6 +2,7 @@ import { after, NextResponse } from "next/server";
 import { isInternalEmail, trackServer } from "@/lib/analytics-server";
 import { manageLinkParams } from "@/lib/manage-link";
 import { markSubscribersSent, verifySubscriberByToken } from "@/db/subscribers";
+import { syncFollows } from "@/db/follows";
 import { gatherBriefFacts } from "@/lib/newsletter/brief-data";
 import { hasSesConfig } from "@/lib/newsletter/ses";
 import { sendDigestToSubscriber } from "@/lib/newsletter/send-digest";
@@ -31,6 +32,8 @@ export async function POST(request: Request) {
   if (!subscriber) {
     return NextResponse.redirect(new URL("/verify?error=invalid", request.url), 303);
   }
+
+  await syncFollows(subscriber.id, subscriber.tickers);
 
   const internal = isInternalEmail(subscriber.email);
   await trackServer({
