@@ -67,7 +67,7 @@ async function callModel(payload: unknown, apiKey: string, tickerCount: number) 
     headers: { "content-type": "application/json", "x-api-key": apiKey, "anthropic-version": "2023-06-01" },
     body: JSON.stringify({
       model: MODEL,
-      // Room for every stock: IU readers can follow up to 15.
+      // Room for every stock if a reader ever follows more than five.
       max_tokens: 3400 + 330 * Math.max(0, tickerCount - 5),
       system: SYSTEM_PROMPT,
       tools: [{ name: "write_brief", description: "Write today's brief for this reader.", input_schema: BRIEF_TOOL_SCHEMA }],

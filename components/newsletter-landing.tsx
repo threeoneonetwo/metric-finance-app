@@ -12,7 +12,7 @@ import { StockPicker } from "./stock-picker";
 import { InstantExplainer } from "./instant-explainer";
 import { MoversStrip, type Mover } from "./movers-strip";
 import instantStyles from "./instant-explainer.module.css";
-import { isIuEmail, limitsFor, stocksInWords } from "@/lib/plan";
+import { limitsFor, stocksInWords } from "@/lib/plan";
 import { FAQS } from "@/lib/faqs";
 import { getPostHogVisitorId, trackPostHogEvent } from "@/lib/posthog";
 import { type Stock } from "@/lib/stocks";
@@ -111,9 +111,7 @@ export function NewsletterLanding({ movers = [] }: { movers?: Mover[] }) {
   const [ctaRef, ctaInView] = useReveal<HTMLElement>();
 
   const emailValid = /^\S+@\S+\.\S+$/.test(email.trim());
-  // IU addresses get a bigger watchlist; the picker grows as soon as one is typed.
   const limits = limitsFor(email);
-  const iuReader = isIuEmail(email);
   const router = useRouter();
 
   // "Add to my daily brief" under an explainer: puts that stock in the picker (if there is room) and scrolls to the signup.
@@ -142,7 +140,7 @@ export function NewsletterLanding({ movers = [] }: { movers?: Mover[] }) {
       return;
     }
     if (picks.length > limits.stocks) {
-      setError(`This email can follow up to ${stocksInWords(limits.stocks)} stocks. Remove ${picks.length - limits.stocks} to continue.`);
+      setError(`You can follow up to ${stocksInWords(limits.stocks)} stocks. Remove ${picks.length - limits.stocks} to continue.`);
       return;
     }
 
@@ -192,7 +190,7 @@ export function NewsletterLanding({ movers = [] }: { movers?: Mover[] }) {
           <h1 className={styles.fadeUp} style={{ animationDelay: "0ms" }}>Your stocks,<br />in plain<br className={styles.mobileBreak} /> English</h1>
           <p className={styles.heroCopy}>Pick up to {stocksInWords(limits.stocks)} stocks you own or watch and every trading day at 5 PM ET we explain what moved and why without the jargon</p>
 
-          {/* Daily brief signup: pick up to five stocks (or more for IU emails) and get a brief on them every trading day. */}
+          {/* Daily brief signup: pick up to five stocks and get a brief on them every trading day. */}
           <div id="signup" className={instantStyles.signupBox}>
             <div className={styles.signup}>
               {submitted ? (
@@ -231,7 +229,7 @@ export function NewsletterLanding({ movers = [] }: { movers?: Mover[] }) {
                       {submitting ? "Signing you up…" : "Get my brief"}
                     </button>
                   </div>
-                  <p className={error ? styles.error : styles.note}>{error || (iuReader ? "IU email spotted. You get up to 15 stocks and 15 follow up questions a day, so add more above if you like." : "Free. One short email each trading day after the close. Unsubscribe in one click.")}</p>
+                  <p className={error ? styles.error : styles.note}>{error || "Free. One short email each trading day after the close. Unsubscribe in one click."}</p>
                   <Link href="/brief" className={styles.sampleLink}>Read a sample brief <ArrowRight size={15} /></Link>
                 </form>
               )}

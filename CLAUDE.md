@@ -82,7 +82,6 @@ Homepage title and description lead with "Your stocks, in plain English" (see `a
 - The daily brief is paused (December 2026) until a new reader signs up: the owner wants no brief emails sent until then. `briefsPaused()` in `lib/newsletter/paused.ts` stays true until a real person (not `isInternalEmail`) confirms after `PAUSED_SINCE` (Dec 9 2026); while true, the 5 PM send cron and the first brief on email confirmation do nothing. That confirmation lifts it automatically (their first brief sends, then the 5 PM brief for everyone). `HOLD_PAUSE = true` keeps it paused regardless. Signup confirmations and sign in links still send because a person requests them. `/api/test-send` still works for manual tests; don't use it while paused unless asked.
 - Anthropic API credit needs topping up and auto-reload turned on; a failed daily brief emails the owner.
 
-## Reader limits (IU students)
-- `lib/plan.ts` decides each reader's allowance from their email: 5 stocks and 5 follow up questions a day by default, 15 and 15 for Indiana University addresses (`iu.edu` and subdomains like `umail.iu.edu`). Use `limitsFor(email)` everywhere; don't hardcode 5.
-- Enforced server side in `/api/subscribe`, `/api/watchlist` and `/api/brief/ask`. The signup picker grows to 15 as soon as an IU email is typed; the dashboard picker uses the saved email.
-- `write-brief.ts` gives the model more tokens and time for long watchlists. Each extra stock costs about 3 FMP calls a day, so IU readers use the market data quota three times faster.
+## Reader limits
+- Every reader gets 5 stocks and 5 follow up questions a day (`READER_LIMITS` in `lib/plan.ts`). The Indiana University plan (15 and 15 for `iu.edu` addresses) was removed in December 2026; don't bring it back unless asked. Use `limitsFor(email)` everywhere rather than hardcoding 5, so a paid plan can slot in there later.
+- Enforced server side in `/api/subscribe`, `/api/watchlist` and `/api/brief/ask`.
