@@ -3,7 +3,6 @@ import { isInternalEmail, trackServer } from "@/lib/analytics-server";
 import { manageLinkParams } from "@/lib/manage-link";
 import { markSubscribersSent, verifySubscriberByToken } from "@/db/subscribers";
 import { gatherBriefFacts } from "@/lib/newsletter/brief-data";
-import { hasFmpConfig } from "@/lib/newsletter/market-data";
 import { hasSesConfig } from "@/lib/newsletter/ses";
 import { sendDigestToSubscriber } from "@/lib/newsletter/send-digest";
 import { briefsPaused } from "@/lib/newsletter/paused";
@@ -65,8 +64,8 @@ async function sendFirstBriefing(subscriber: { id: string; email: string; ticker
   const baseUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://metricfinance.app";
 
   // Send first briefing if fully configured
-  if (!hasFmpConfig() || !hasBriefWriterConfig()) {
-    console.info("verify: skipping first briefing (missing FMP or Anthropic config)");
+  if (!hasBriefWriterConfig()) {
+    console.info("verify: skipping first briefing (missing Anthropic config)");
     return;
   }
 

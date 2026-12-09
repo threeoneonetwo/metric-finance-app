@@ -2,7 +2,6 @@ import { NextResponse } from "next/server";
 import { listActiveSubscribers, markSubscribersSent } from "@/db/subscribers";
 import { isSameBriefDay } from "@/lib/newsletter/brief-day";
 import { gatherBriefFacts } from "@/lib/newsletter/brief-data";
-import { hasFmpConfig } from "@/lib/newsletter/market-data";
 import { trackServerNow } from "@/lib/analytics-server";
 import { hasSesConfig } from "@/lib/newsletter/ses";
 import { sendDigestToSubscriber, type BriefCache } from "@/lib/newsletter/send-digest";
@@ -33,7 +32,7 @@ export async function GET(request: Request) {
     return NextResponse.json({ ok: true, skipped: "briefs paused until a new reader signs up" });
   }
 
-  if (!hasFmpConfig() || !hasBriefWriterConfig() || !hasSesConfig()) {
+  if (!hasBriefWriterConfig() || !hasSesConfig()) {
     return NextResponse.json({ error: "Daily send is not fully configured" }, { status: 503 });
   }
 

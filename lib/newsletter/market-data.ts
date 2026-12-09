@@ -26,30 +26,33 @@ type FmpQuote = {
   marketCap?: number | null;
 };
 
-export function hasFmpConfig() {
-  return Boolean(process.env.FMP_API_KEY);
-}
-
 const toNumber = (value: unknown) => {
   const parsed = Number(String(value ?? "").replace(/[$,%+\s]/g, "").replace(/,/g, ""));
   return String(value ?? "").trim() !== "" && Number.isFinite(parsed) ? parsed : null;
 };
 
 /**
- * The free market data plan only covers a short list of symbols (many well known stocks answer "premium"), so any
- * stock it refuses is quoted from Nasdaq's public quote service instead. Same fields, no key, no daily limit.
+ * Quotes come from Nasdaq's public quote service: no key and no daily limit, so the brief can grow without hitting the
+ * paid provider's small daily allowance. Funds are tried as "etf" when the stock lookup has nothing.
  */
 export async function nasdaqSnapshot(ticker: string): Promise<TickerSnapshot | null> {
+  return (await nasdaqQuote(ticker, "stocks")) ?? (await nasdaqQuote(ticker, "etf"));
+}
+
+async function nasdaqQuote(ticker: string, assetclass: "stocks" | "etf"): Promise<TickerSnapshot | null> {
   const headers = { Accept: "application/json", "User-Agent": "Mozilla/5.0" }; // Nasdaq stalls unfamiliar user agents
-  const symbol = encodeURIComponent(ticker);
+  const symbol = encodeURIComponent(ticker); // Nasdaq takes share classes with a dot (BRK.B)
   try {
     const [info, summary] = await Promise.all([
-      fetch(`${NASDAQ_BASE_URL}/${symbol}/info?assetclass=stocks`, { cache: "no-store", headers, signal: AbortSignal.timeout(8000) }).then((r) => r.json()),
-      fetch(`${NASDAQ_BASE_URL}/${symbol}/summary?assetclass=stocks`, { cache: "no-store", headers, signal: AbortSignal.timeout(8000) })
+      fetch(`${NASDAQ_BASE_URL}/${symbol}/info?assetclass=${assetclass}`, { cache: "no-store", headers, signal: AbortSignal.timeout(8000) }).then((r) => r.json()),
+      fetch(`${NASDAQ_BASE_URL}/${symbol}/summary?assetclass=${assetclass}`, { cache: "no-store", headers, signal: AbortSignal.timeout(8000) })
         .then((r) => r.json())
         .catch(() => null),
     ]);
-    const primary = info?.data?.primaryData;
+    // After the close Nasdaq puts the after hours trade in primaryData and the 4 PM close ("Closed at ...") in
+    // secondaryData. The brief is about the regular session, so the closing quote wins whenever there is one.
+    const quotes = [info?.data?.secondaryData, info?.data?.primaryData];
+    const primary = quotes.find((quote) => /closed/i.test(String(quote?.lastTradeTimestamp ?? ""))) ?? info?.data?.primaryData;
     const price = toNumber(primary?.lastSalePrice);
     if (price === null) return null;
     const [low, high] = String(summary?.data?.summaryData?.TodayHighLow?.value ?? "").split("/").map(toNumber);
@@ -70,52 +73,48 @@ export async function nasdaqSnapshot(ticker: string): Promise<TickerSnapshot | n
   }
 }
 
+/** Today's quote for each stock: Nasdaq first, the paid provider only for anything Nasdaq can't answer. */
 export async function getTickerSnapshots(tickers: string[]): Promise<Map<string, TickerSnapshot>> {
-  const apiKey = process.env.FMP_API_KEY;
   const snapshots = new Map<string, TickerSnapshot>();
-  if (!apiKey || tickers.length === 0) return snapshots;
-
   const unique = Array.from(new Set(tickers.map((ticker) => ticker.trim().toUpperCase())));
-
-  const results = await Promise.all(
-    unique.map(async (ticker) => {
-      try {
-        const response = await fetch(
-          `${FMP_BASE_URL}/quote?symbol=${encodeURIComponent(ticker.replace(".", "-"))}&apikey=${apiKey}`,
-          { cache: "no-store", headers: { Accept: "application/json" }, signal: AbortSignal.timeout(8000) },
-        );
-        // Plan restrictions come back as plain text, not JSON, so read the text and fall back to Nasdaq.
-        const text = await response.text();
-        let quote: FmpQuote | undefined;
-        try {
-          quote = (JSON.parse(text) as FmpQuote[])?.[0];
-        } catch {
-          quote = undefined;
-        }
-        if (!response.ok || !quote?.symbol) return nasdaqSnapshot(ticker);
-
-        const snapshot: TickerSnapshot = {
-          ticker,
-          companyName: quote.name ?? ticker,
-          price: numberOrNull(quote.price),
-          dayChangePercent: numberOrNull(quote.changePercentage),
-          dayHigh: numberOrNull(quote.dayHigh),
-          dayLow: numberOrNull(quote.dayLow),
-          volume: numberOrNull(quote.volume),
-          marketCap: numberOrNull(quote.marketCap),
-        };
-        return snapshot;
-      } catch {
-        return nasdaqSnapshot(ticker);
-      }
-    }),
-  );
-
+  const results = await Promise.all(unique.map(async (ticker) => (await nasdaqSnapshot(ticker)) ?? (await fmpSnapshot(ticker))));
   for (const snapshot of results) {
     if (snapshot) snapshots.set(snapshot.ticker, snapshot);
   }
-
   return snapshots;
+}
+
+async function fmpSnapshot(ticker: string): Promise<TickerSnapshot | null> {
+  const apiKey = process.env.FMP_API_KEY;
+  if (!apiKey) return null;
+  try {
+    const response = await fetch(`${FMP_BASE_URL}/quote?symbol=${encodeURIComponent(ticker.replace(".", "-"))}&apikey=${apiKey}`, {
+      cache: "no-store",
+      headers: { Accept: "application/json" },
+      signal: AbortSignal.timeout(8000),
+    });
+    // Plan restrictions come back as plain text, not JSON.
+    const text = await response.text();
+    let quote: FmpQuote | undefined;
+    try {
+      quote = (JSON.parse(text) as FmpQuote[])?.[0];
+    } catch {
+      quote = undefined;
+    }
+    if (!response.ok || !quote?.symbol) return null;
+    return {
+      ticker,
+      companyName: quote.name ?? ticker,
+      price: numberOrNull(quote.price),
+      dayChangePercent: numberOrNull(quote.changePercentage),
+      dayHigh: numberOrNull(quote.dayHigh),
+      dayLow: numberOrNull(quote.dayLow),
+      volume: numberOrNull(quote.volume),
+      marketCap: numberOrNull(quote.marketCap),
+    };
+  } catch {
+    return null;
+  }
 }
 
 function numberOrNull(value: number | null | undefined) {

@@ -1,3 +1,4 @@
+import { unstable_cache } from "next/cache";
 import profiles from "@/data/stock-profiles.json";
 import { getTickerSnapshots } from "./market-data";
 import { getTickerNews, type NewsHeadline } from "./news";
@@ -53,7 +54,7 @@ function todayInEastern() {
   return new Intl.DateTimeFormat("en-CA", { timeZone: "America/New_York" }).format(new Date());
 }
 
-async function getNextEarnings(ticker: string): Promise<NextEarnings | null> {
+async function loadNextEarnings(ticker: string): Promise<NextEarnings | null> {
   const rows = await fmpJson<Array<{ date?: string; epsActual?: number | null; epsEstimated?: number | null; revenueEstimated?: number | null }>>(
     `earnings?symbol=${encodeURIComponent(ticker.replace(".", "-"))}&limit=4`,
   );
@@ -69,10 +70,25 @@ async function getNextEarnings(ticker: string): Promise<NextEarnings | null> {
   };
 }
 
+// The next earnings date only changes once a quarter, so it is cached for three days per stock. That keeps the paid
+// provider to about one call per stock every three days instead of one per stock per day.
+const cachedEarnings = unstable_cache(loadNextEarnings, ["next-earnings-v1"], { revalidate: 3 * 24 * 60 * 60 });
+
+async function getNextEarnings(ticker: string): Promise<NextEarnings | null> {
+  try {
+    const next = await cachedEarnings(ticker).catch((error) => (String(error).includes("incrementalCache") ? loadNextEarnings(ticker) : Promise.reject(error)));
+    // A cached date that has since passed is no longer "next".
+    return next && next.date >= todayInEastern() ? next : null;
+  } catch {
+    return null;
+  }
+}
+
 async function getProfile(ticker: string) {
-  const rows = await fmpJson<Array<{ sector?: string; industry?: string }>>(`profile?symbol=${encodeURIComponent(ticker.replace(".", "-"))}`);
-  // Stocks the data plan refuses fall back to the local profile list (sector and industry for every US stock).
+  // The local profile list has sector and industry for every US stock, so the paid provider is only asked about gaps.
   const local = (profiles as Record<string, { sector?: string; industry?: string }>)[ticker];
+  if (local?.sector && local?.industry) return { sector: local.sector, industry: local.industry };
+  const rows = await fmpJson<Array<{ sector?: string; industry?: string }>>(`profile?symbol=${encodeURIComponent(ticker.replace(".", "-"))}`);
   return { sector: rows?.[0]?.sector ?? local?.sector ?? null, industry: rows?.[0]?.industry ?? local?.industry ?? null };
 }
 
@@ -80,7 +96,7 @@ export async function gatherBriefFacts(tickers: string[]): Promise<BriefFacts> {
   const unique = Array.from(new Set(tickers.map((ticker) => ticker.trim().toUpperCase())));
   const [snapshots, market] = await Promise.all([
     getTickerSnapshots(unique),
-    fmpJson<Array<{ changePercentage?: number | null }>>("quote?symbol=SPY"),
+    getTickerSnapshots(["SPY"]).then((spy) => spy.get("SPY") ?? null),
   ]);
 
   const entries = await Promise.all(
@@ -112,7 +128,7 @@ export async function gatherBriefFacts(tickers: string[]): Promise<BriefFacts> {
   const facts = new Map<string, TickerFacts>();
   for (const entry of entries) if (entry) facts.set(entry.ticker, entry);
 
-  const spy = market?.[0]?.changePercentage;
+  const spy = market?.dayChangePercent;
   return {
     asOf: new Date().toISOString(),
     marketChangePercent: typeof spy === "number" && Number.isFinite(spy) ? spy : null,
