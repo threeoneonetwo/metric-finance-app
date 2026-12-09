@@ -22,7 +22,7 @@ export const FAQS = [
   },
   {
     question: "When does it arrive?",
-    answer: "Every trading day at 5 PM ET, right after the market closes. Your brief is posted on your dashboard and we email you a short preview with a link. No brief on weekends.",
+    answer: "Every trading day at 5 PM ET, right after the market closes. Your brief is posted on your dashboard and we email you a short preview with a link. No brief on weekends or market holidays.",
   },
   {
     question: "Can I ask questions about my brief?",

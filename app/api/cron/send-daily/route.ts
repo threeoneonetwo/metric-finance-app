@@ -8,6 +8,7 @@ import { hasSesConfig } from "@/lib/newsletter/ses";
 import { sendDigestToSubscriber, type BriefCache } from "@/lib/newsletter/send-digest";
 import { hasBriefWriterConfig } from "@/lib/newsletter/write-brief";
 import { briefsPaused } from "@/lib/newsletter/paused";
+import { isTradingDayInNewYork } from "@/lib/market-calendar";
 
 export const maxDuration = 300;
 
@@ -21,6 +22,11 @@ export async function GET(request: Request) {
   // Two UTC schedules cover daylight saving; only the one that lands on 5 PM in New York sends.
   if (!isSendHourInNewYork(new Date())) {
     return NextResponse.json({ ok: true, skipped: "not 5 PM in New York" });
+  }
+
+  // No brief when the market was closed today (a holiday): there is no new close to explain.
+  if (!isTradingDayInNewYork()) {
+    return NextResponse.json({ ok: true, skipped: "market holiday" });
   }
 
   if (await briefsPaused()) {

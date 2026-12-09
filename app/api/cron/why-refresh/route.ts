@@ -5,6 +5,7 @@
 import { NextResponse } from "next/server";
 import { refreshWhy } from "@/lib/instant/refresh-why";
 import { trackServerNow } from "@/lib/analytics-server";
+import { isTradingDayInNewYork } from "@/lib/market-calendar";
 
 export const maxDuration = 300;
 
@@ -17,6 +18,10 @@ export async function GET(request: Request) {
   const force = new URL(request.url).searchParams.get("force") === "1";
   if (!force && !isRefreshHourInNewYork(new Date())) {
     return NextResponse.json({ ok: true, skipped: "not 5 PM on a weekday in New York" });
+  }
+  // Market holidays have no new session, so there is nothing new to explain.
+  if (!force && !isTradingDayInNewYork()) {
+    return NextResponse.json({ ok: true, skipped: "market holiday" });
   }
 
   const report = await refreshWhy(Date.now() + 240_000);
