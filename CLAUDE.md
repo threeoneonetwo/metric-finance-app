@@ -76,7 +76,7 @@ Next.js 16 (App Router, React 19, TypeScript), Tailwind + CSS Modules, Drizzle O
 - Usage lives at Vercel, Team Settings, Usage, and per route under Observability, ISR.
 
 ## How it's built page
-- `/how-its-built` (`app/how-its-built/page.tsx`, linked from the footer and in the sitemap) explains the pipeline, decisions and stack for visitors and recruiters. Its live numbers come from `getWhyStats()` in `db/why.ts` (explainer pages, stocks, trading days; cached under the `why-pages` tag, page revalidates hourly). It deliberately shows no reader counts. Keep its claims true when the system changes.
+- `/how-its-built` (`app/how-its-built/page.tsx`, linked from the footer and in the sitemap) explains the pipeline, decisions and stack for visitors and recruiters. Its live numbers come from `getWhyStats()` in `db/why.ts` (explainer pages, stocks, trading days; cached under the `why-pages` tag, page revalidates hourly). The totals stay hidden until there are 100 explainer pages (`MIN_PAGES_TO_SHOW`). It deliberately shows no reader counts. Keep its claims true when the system changes.
 
 ## SEO
 Homepage title and description lead with "Your stocks, in plain English" (see `app/page.tsx`); the share image is `public/og-image-v3.jpg`. Canonical host is `metricfinance.app` (www redirects to it). Sitemap: `app/sitemap.ts`. AI-crawler summary: `public/llms.txt`. Search Console and Bing Webmaster Tools are used for indexing.

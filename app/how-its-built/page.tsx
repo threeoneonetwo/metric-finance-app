@@ -89,6 +89,8 @@ const STACK: Array<[string, string]> = [
   ["Search", "Sitemap, structured data, IndexNow"],
 ];
 
+const MIN_PAGES_TO_SHOW = 100;
+
 const monthYear = (day: string) => new Intl.DateTimeFormat("en-US", { timeZone: "UTC", month: "long", year: "numeric" }).format(new Date(`${day}T12:00:00Z`));
 const count = (value: number) => new Intl.NumberFormat("en-US").format(value);
 
@@ -105,7 +107,8 @@ export default async function HowItsBuilt() {
         </p>
       </div>
 
-      {stats.pages > 0 && (
+      {/* Hidden until the numbers say something: the nightly /why job adds about 24 pages each trading day. */}
+      {stats.pages >= MIN_PAGES_TO_SHOW && (
         <section aria-label="Live numbers">
           <div className={how.stats}>
             <div className={how.stat}><strong>{count(stats.pages)}</strong><span>explainer pages published</span></div>
