@@ -28,6 +28,7 @@ export function SiteFooter() {
             <ul className="mt-3 space-y-2 text-sm">
               <li><Link href="/why" className="text-[#d7d9dc] transition-colors hover:text-white">Why stocks moved</Link></li>
               <li><Link href="/#faq" className="text-[#d7d9dc] transition-colors hover:text-white">FAQ</Link></li>
+              <li><Link href="/how-its-built" className="text-[#d7d9dc] transition-colors hover:text-white">How it&apos;s built</Link></li>
               <li><Link href="/manage" className="text-[#d7d9dc] transition-colors hover:text-white">Your account</Link></li>
             </ul>
           </div>

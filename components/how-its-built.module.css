@@ -1,0 +1,34 @@
+/* The "How it's built" page: live numbers, the daily pipeline, decisions and stack. */
+.stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin: 8px 0 12px; }
+.stat { padding: 20px 18px; border: 1px solid rgba(255, 255, 255, .08); border-radius: 18px; background: linear-gradient(180deg, rgba(255, 255, 255, .04), rgba(255, 255, 255, .015)); }
+.stat strong { display: block; color: #fff; font-family: var(--font-display), inherit; font-size: clamp(26px, 3.6vw, 36px); font-weight: 800; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+.stat span { display: block; margin-top: 4px; color: #9aa6c0; font-size: 13px; line-height: 1.45; }
+.statsNote { margin: 0 0 8px; color: #8b98b8; font-size: 12.5px; }
+
+.flow { position: relative; margin: 0; padding: 0; list-style: none; counter-reset: step; }
+.flow::before { content: ""; position: absolute; top: 18px; bottom: 18px; left: 17px; width: 2px; background: linear-gradient(180deg, rgba(143, 176, 255, .7), rgba(138, 108, 246, .25)); }
+.flow li { position: relative; display: grid; grid-template-columns: 36px minmax(0, 1fr); gap: 16px; padding: 0 0 18px; counter-increment: step; }
+.flow li::before { content: counter(step); display: grid; place-items: center; width: 36px; height: 36px; border-radius: 12px; background: linear-gradient(135deg, #8fb0ff, #8a6cf6); color: #05070d; font-size: 15px; font-weight: 800; box-shadow: 0 8px 22px rgba(111, 140, 255, .3); }
+.flowBody { padding: 14px 18px; border: 1px solid #1d2740; border-radius: 16px; background: #090e1a; }
+.flowBody h3 { margin: 0 0 4px; color: #fff; font-size: 17px; font-weight: 800; letter-spacing: -.01em; }
+.flowBody p { margin: 0; color: #a9b6d4; font-size: 15px; line-height: 1.6; }
+.tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.tags span { padding: 3px 9px; border: 1px solid #2b3a66; border-radius: 999px; color: #b3c9ff; font-size: 12px; font-weight: 600; }
+
+.decisions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin: 0; padding: 0; list-style: none; }
+.decisions li { padding: 20px; border: 1px solid rgba(255, 255, 255, .08); border-radius: 18px; background: linear-gradient(180deg, rgba(255, 255, 255, .04), rgba(255, 255, 255, .015)); }
+.decisions h3 { margin: 0 0 6px; color: #fff; font-size: 17px; font-weight: 800; line-height: 1.3; letter-spacing: -.015em; }
+.decisions p { margin: 0; color: #a9b6d4; font-size: 15px; line-height: 1.6; }
+
+.funnel { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.funnel li { padding: 10px 14px; border: 1px solid #2b3a66; border-radius: 12px; background: rgba(143, 168, 250, .06); color: #dfe6ff; font-size: 14px; font-weight: 600; }
+.funnel li + li::before { content: "→"; margin-right: 8px; color: #6f8cff; }
+
+.stack { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.stack li { padding: 8px 12px; border: 1px solid rgba(255, 255, 255, .1); border-radius: 10px; background: rgba(255, 255, 255, .03); color: #d7def0; font-size: 14px; }
+.stack li b { color: #8fb0ff; font-weight: 700; }
+
+@media (max-width: 760px) {
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .decisions { grid-template-columns: 1fr; }
+}

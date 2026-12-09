@@ -1,7 +1,7 @@
 // Database helpers for the "why did this stock move" pages (/why/[symbol]/[date]).
 // Every reader is kept in Next's data cache under WHY_TAG, so crawlers visiting these pages don't wake the Neon database.
 // saveWhyPage clears that tag, so a new explainer shows up right away.
-import { and, desc, eq } from "drizzle-orm";
+import { and, desc, eq, sql } from "drizzle-orm";
 import { revalidatePath, revalidateTag, unstable_cache } from "next/cache";
 import { getDb } from "./client";
 import { whyPages } from "./schema";
@@ -81,4 +81,26 @@ export const listRecentWhyPages = unstable_cache(
     }),
   ["why-pages-recent"],
   { tags: [WHY_TAG], revalidate: WEEK },
+);
+
+export type WhyStats = { pages: number; stocks: number; days: number; firstDay: string | null };
+
+/** Totals for the "How it's built" page: explainer pages, stocks and trading days covered, and the first day. */
+export const getWhyStats = unstable_cache(
+  () =>
+    safe({ pages: 0, stocks: 0, days: 0, firstDay: null } as WhyStats, async () => {
+      const db = getDb();
+      if (!db) return { pages: 0, stocks: 0, days: 0, firstDay: null };
+      const [row] = await db
+        .select({
+          pages: sql<number>`count(*)::int`,
+          stocks: sql<number>`count(distinct ${whyPages.symbol})::int`,
+          days: sql<number>`count(distinct ${whyPages.sessionDate})::int`,
+          firstDay: sql<string | null>`min(${whyPages.sessionDate})`,
+        })
+        .from(whyPages);
+      return { pages: row?.pages ?? 0, stocks: row?.stocks ?? 0, days: row?.days ?? 0, firstDay: row?.firstDay ? String(row.firstDay).slice(0, 10) : null };
+    }),
+  ["why-stats"],
+  { tags: [WHY_TAG], revalidate: 60 * 60 * 24 },
 );
