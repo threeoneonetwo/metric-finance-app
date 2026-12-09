@@ -48,7 +48,7 @@ export default async function WhyHub() {
         </section>
       ))}
 
-      <SignupCta title="Get your own stocks explained every day" body="Pick up to five stocks and we post a free brief at 5 PM ET on what moved and why." />
+      <SignupCta title="Get your own stocks explained every day" body="Pick up to five stocks and every trading day at 5 PM ET we explain what moved and why. Free." />
     </PageShell>
   );
 }

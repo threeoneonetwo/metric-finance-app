@@ -18,7 +18,7 @@ const MESSAGES: Record<string, { status: number; text: string }> = {
   no_data: { status: 503, text: "We couldn't get today's numbers for this stock right now. Try another one, or check back later." },
   busy: { status: 503, text: "We've written a lot of these today. Pick a popular stock, or sign up and we'll explain yours at 5 PM ET." },
   writer_failed: { status: 503, text: "Our writer is taking a break right now. Sign up and we'll explain this stock in your 5 PM ET brief." },
-  rate_limited: { status: 429, text: "You've tried a lot of stocks in the last hour. Sign up and we'll explain your favourites every day." },
+  rate_limited: { status: 429, text: "You've tried a lot of stocks in the last hour. Sign up and we'll explain your favorites every day." },
 };
 
 export async function GET(request: Request) {

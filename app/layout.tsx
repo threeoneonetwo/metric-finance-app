@@ -12,14 +12,14 @@ export const metadata: Metadata = {
   applicationName: "Metric Finance",
   title: "Metric Finance | Stocks explained like you're 5",
   description:
-    "A free daily brief for beginners that explains up to five US stocks like you're 5, shows why each moved at 5 PM ET and answers your follow up questions.",
+    "A free daily brief for beginners. Pick up to five US stocks and every trading day at 5 PM ET we explain what moved and why, like you're 5.",
   formatDetection: {
     telephone: false,
   },
   openGraph: {
     title: "Metric Finance | Stocks explained like you're 5",
     description:
-      "A free daily brief for beginners that explains up to five US stocks like you're 5, shows why each moved at 5 PM ET and answers your follow up questions.",
+      "A free daily brief for beginners. Pick up to five US stocks and every trading day at 5 PM ET we explain what moved and why, like you're 5.",
     url: "https://metricfinance.app",
     siteName: "Metric Finance",
     images: [{ url: "https://metricfinance.app/og-image-v2.jpg", width: 1200, height: 630, alt: "Metric Finance: stocks explained like you're 5", type: "image/jpeg" }],
@@ -29,7 +29,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "Metric Finance | Stocks explained like you're 5",
     description:
-      "A free daily brief for beginners that explains up to five US stocks like you're 5, shows why each moved at 5 PM ET and answers your follow up questions.",
+      "A free daily brief for beginners. Pick up to five US stocks and every trading day at 5 PM ET we explain what moved and why, like you're 5.",
     images: ["https://metricfinance.app/og-image-v2.jpg"],
   },
   icons: {

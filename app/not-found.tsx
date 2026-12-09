@@ -11,7 +11,7 @@ export default function NotFound() {
         <p className="mb-3 text-[10px] font-bold uppercase tracking-widest text-[#b8c4ff]">404</p>
         <h1 className="text-3xl font-bold tracking-tight text-white">Page not found</h1>
         <p className="mx-auto mt-4 max-w-[30rem] text-sm leading-6 text-[#8993ab]">
-          This page does not exist. Head back to the homepage instead.
+          This page doesn&apos;t exist or has moved. Looking for a stock? Search it on the homepage.
         </p>
         <div className="mt-7">
           <Link

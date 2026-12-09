@@ -18,19 +18,19 @@ import { getPostHogVisitorId, trackPostHogEvent } from "@/lib/posthog";
 import { type Stock } from "@/lib/stocks";
 
 const FEATURES = [
-  ["01", "Price action", "What the stock did today, and the clearest explanation of why it moved."],
-  ["02", "Fundamentals", "Revenue, margins, cash, and debt translated out of accounting language."],
-  ["03", "Peer comparison", "How each company is performing against the businesses it actually competes with."],
-  ["04", "News", "The headlines that matter to your holdings, with the rest of the noise removed."],
-  ["05", "Ask follow up questions", "Still curious? Ask anything about your stocks right inside the brief and get a clear answer from the same data."],
+  ["01", "What moved and why", "How each of your stocks did today, and the clearest reason behind the move. If nobody knows why, we say so."],
+  ["02", "The business behind it", "Sales, profit, cash and debt from the latest report, turned into sentences you can actually read."],
+  ["03", "How it stacks up", "Each company next to its biggest rivals, so you can tell a company problem from an industry one."],
+  ["04", "Only the news that matters", "The few headlines that actually affect your stocks. Everything else stays out."],
+  ["05", "Ask anything", "Still curious? Ask a follow up question right inside the brief and get a clear answer built on the same data."],
 ] as const;
 
 // Four promises shown where the testimonials used to be. Every one of them is true of how the brief is made.
 const PROMISES = [
-  ["Never tells you what to buy", "We explain what happened and why. We never say buy, sell or hold, and questions asking for tips get a polite no."],
+  ["We never tell you what to buy", "We explain what happened and why. We never say buy, sell or hold, and requests for tips get a polite no."],
   ["Every number has a source", "Prices come from Nasdaq, company numbers from SEC filings, news from the day's headlines. When the reason for a move isn't clear, the brief says so."],
-  ["Free, with no ads", "No paywall, no sponsored picks and no credit card. Unsubscribe with one click."],
-  ["Real people behind it", "Built by Yashna and Vansh. Reply to any email and it reaches us, not a support queue."],
+  ["Free, with no ads", "No paywall, no sponsored picks, no credit card. Leave with one click whenever you want."],
+  ["Real people behind it", "Built by Yashna and Vansh. Reply to any email and it reaches us, not a support bot."],
 ] as const;
 
 
@@ -134,7 +134,7 @@ export function NewsletterLanding({ movers = [] }: { movers?: Mover[] }) {
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (picks.length === 0) {
-      setError("Choose at least one stock before subscribing.");
+      setError("Pick at least one stock first.");
       return;
     }
     if (!emailValid) {
@@ -157,7 +157,7 @@ export function NewsletterLanding({ movers = [] }: { movers?: Mover[] }) {
       });
 
       if (response.status === 409) {
-        setError("You've already signed up with this email. We just sent a link to your dashboard to that address.");
+        setError("You're already signed up with this email. We just sent your dashboard link to that inbox.");
         return;
       }
 
@@ -190,7 +190,7 @@ export function NewsletterLanding({ movers = [] }: { movers?: Mover[] }) {
 
         <div className={styles.heroInner}>
           <h1 className={styles.fadeUp} style={{ animationDelay: "0ms" }}>Stocks<br className={styles.mobileBreak} /> explained<br />like you&apos;re 5</h1>
-          <p className={styles.heroCopy}>Pick up to {stocksInWords(limits.stocks)} stocks you own or watch and every trading day at 5 PM ET we post a short brief on what moved and why.</p>
+          <p className={styles.heroCopy}>Pick up to {stocksInWords(limits.stocks)} stocks you own or watch. Every trading day at 5 PM ET, you get one short brief on what moved and why, in plain English.</p>
 
           {/* Daily brief signup: pick up to five stocks (or more for IU emails) and get a brief on them every trading day. */}
           <div id="signup" className={instantStyles.signupBox}>
@@ -198,7 +198,7 @@ export function NewsletterLanding({ movers = [] }: { movers?: Mover[] }) {
               {submitted ? (
                 <div className={styles.success} aria-live="polite">
                   <div className={styles.successTitle}><Check size={20} /> You&apos;re in.</div>
-                  <p>We will email {email.trim()} when your first brief is up.</p>
+                  <p>We&apos;ll email {email.trim()} as soon as your first brief is up.</p>
                   <div className={styles.successPicks}>
                     {picks.map((stock) => <span key={stock.symbol}>{stock.symbol}</span>)}
                   </div>
@@ -212,12 +212,12 @@ export function NewsletterLanding({ movers = [] }: { movers?: Mover[] }) {
                       if (picks.length === 0 && next.length > 0) trackPostHogEvent("signup_started", { tickers_count: next.length });
                       setPicks(next); setError(""); setSubmitted(false);
                     }}
-                    label={`Step 1 · Choose up to ${stocksInWords(limits.stocks)} stocks you want us to follow`}
-                    mobileLabel={`Step 1 · Choose up to ${stocksInWords(limits.stocks)} stocks`}
+                    label={`Step 1 · Pick up to ${stocksInWords(limits.stocks)} stocks you own or watch`}
+                    mobileLabel={`Step 1 · Pick up to ${stocksInWords(limits.stocks)} stocks`}
                     maxPicks={Math.max(limits.stocks, picks.length)}
                   />
 
-                  <div className={styles.emailStep}>Step 2 · Tell us where to send it</div>
+                  <div className={styles.emailStep}>Step 2 · Where should we send it?</div>
                   <div className={styles.emailRow}>
                     <input
                       type="email"
@@ -228,10 +228,10 @@ export function NewsletterLanding({ movers = [] }: { movers?: Mover[] }) {
                       className={error ? styles.inputError : ""}
                     />
                     <button type="submit" disabled={!emailValid || picks.length === 0 || submitting}>
-                      {submitting ? "Subscribing…" : "Subscribe"}
+                      {submitting ? "Signing you up…" : "Get my brief"}
                     </button>
                   </div>
-                  <p className={error ? styles.error : styles.note}>{error || (iuReader ? "Nice, an IU email. You get up to 15 stocks and 15 follow up questions a day, so add more stocks above if you like." : "We email you when your brief is posted at 5 PM ET. Unsubscribe at any time.")}</p>
+                  <p className={error ? styles.error : styles.note}>{error || (iuReader ? "IU email spotted. You get up to 15 stocks and 15 follow up questions a day, so add more above if you like." : "Free. One short email each trading day after the close. Unsubscribe in one click.")}</p>
                   <Link href="/brief" className={styles.sampleLink}>Read a sample brief <ArrowRight size={15} /></Link>
                 </form>
               )}
@@ -247,7 +247,7 @@ export function NewsletterLanding({ movers = [] }: { movers?: Mover[] }) {
       <section id="try" className={instantStyles.trySection}>
         <div className={instantStyles.tryHead}>
           <h2>Stay on top of your portfolio</h2>
-          <p>Search any US stock and see what happened at the last close and why, in words anyone can follow.</p>
+          <p>Search any US stock and see what it did at the last close, and why, in about ten seconds. No signup needed.</p>
         </div>
         <div className={instantStyles.heroSearch}>
           <InstantExplainer from="home" onFollow={follow} />
@@ -260,7 +260,7 @@ export function NewsletterLanding({ movers = [] }: { movers?: Mover[] }) {
           <div className={styles.inboxHeading}>
             <span className={styles.inboxEyebrow}><i /> Every trading day at 5 PM ET</span>
             <h2>What&apos;s in<br className={styles.inboxBreak} /> your daily brief</h2>
-            <p>One short brief, posted right after the market closes, walks through your stocks and explains what changed in simple words.</p>
+            <p>One short read, posted right after the market closes. It walks through your stocks and explains what changed, in words anyone can follow.</p>
           </div>
           <div className={styles.inboxList}>
             {FEATURES.map(([number, title, copy], index) => (
@@ -326,8 +326,8 @@ export function NewsletterLanding({ movers = [] }: { movers?: Mover[] }) {
         <div className={styles.ctaPanel}>
           <div className={styles.ctaGlow} aria-hidden="true" />
           <span className={styles.inboxEyebrow}><i /> Ready when you are</span>
-          <h2>Finally get what&apos;s going on with your stocks</h2>
-          <p>Pick the stocks you care about. Every trading day at 5 PM ET you get the what and the why, in words anyone can follow.</p>
+          <h2>Finally understand why your stocks move</h2>
+          <p>Pick the stocks you care about. Every trading day at 5 PM ET, you get what happened and why, in two minutes of plain English.</p>
           <div className={styles.ctaActions}>
             <a href="#signup" className={styles.ctaPrimary}>Build my watchlist <ArrowRight size={16} /></a>
             <Link href="/brief" className={styles.ctaSecondary}>Read a sample brief</Link>

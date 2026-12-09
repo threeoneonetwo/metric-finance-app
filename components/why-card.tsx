@@ -41,7 +41,7 @@ export function WhyCard({ explainer, title = "h3", shareLink = false }: { explai
       </div>
       <p className={styles.footnote}>
         Based on the close on {explainer.sessionLabel}.{market ? ` The S&P 500 moved ${market} that day.` : ""} Educational, not financial advice.
-        {shareLink && explainer.sessionDate && <> <Link href={whyHref(explainer)} className={styles.shareLink}>Open and share this explainer</Link></>}
+        {shareLink && explainer.sessionDate && <> <Link href={whyHref(explainer)} className={styles.shareLink}>Share this explainer</Link></>}
       </p>
     </article>
   );

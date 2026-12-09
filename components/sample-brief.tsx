@@ -58,8 +58,8 @@ export function SampleBrief() {
       <main className={styles.main}>
         <div className={styles.intro}>
           <span className={styles.kicker}>Sample brief</span>
-          <h1>Your next favourite daily brief</h1>
-          <p>One bite sized brief, posted on the site every trading day at 5 PM ET, explaining everything about your stocks, what moved, and why, in words anyone can follow. Still curious? Ask follow up questions right inside the brief. We email you when it is up.</p>
+          <h1>This is what lands every trading day</h1>
+          <p>One short brief, posted at 5 PM ET right after the market closes. What moved, why, the business behind each stock and how it stacks up against rivals, in words anyone can follow. Still curious? Ask a question right inside the brief. We email you the moment it&apos;s up.</p>
         </div>
 
         <figure className={styles.mailFrame} aria-label="Example of a Metric Finance daily brief">
@@ -185,7 +185,7 @@ export function SampleBrief() {
 
         <div className={styles.ctaWrap}>
           <Link href="/#signup" className={styles.cta}>Build my watchlist <ArrowRight size={16} /></Link>
-          <span>Free. Unsubscribe any time.</span>
+          <span>Free. No credit card. Unsubscribe in one click.</span>
         </div>
       </main>
       </SpotGlow>
