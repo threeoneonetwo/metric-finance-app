@@ -65,7 +65,7 @@
 
 @media (max-width: 760px) { .intro h1 { white-space: nowrap; font-size: min(46px, calc((100vw - 40px) / 16.4)); } }
 
-/* ============ Loading animations and hover effects (matching Learn) ============ */
+/* ============ Loading animations and hover effects  ============ */
 @keyframes sbFadeUp { from { opacity: 0; transform: translateY(22px); } to { opacity: 1; transform: none; } }
 @keyframes sbDrift { 0% { transform: translate3d(0, 0, 0) scale(1); } 50% { transform: translate3d(2%, 3%, 0) scale(1.06); } 100% { transform: translate3d(-2%, 1%, 0) scale(1); } }
 @keyframes sbShine { from { transform: translateX(-120%) skewX(-20deg); } to { transform: translateX(220%) skewX(-20deg); } }

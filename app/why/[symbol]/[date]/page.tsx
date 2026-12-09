@@ -1,17 +1,17 @@
 // One "why did this stock move" page, like /why/nvda/2026-11-25: the explainer for one stock and one trading session.
-// Pages are made by the homepage search, the Learn stock pages and the daily job for the biggest movers, and never change
+// Pages are made by the homepage search, the /why stock pages and the daily job for the biggest movers, and never change
 // once written. Built on the first visit and then served from the cache, so crawlers don't wake the database.
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getWhyPage, listRecentWhyPages, listWhyPagesForSymbol } from "@/db/why";
-import { LearnShell, SignupCta, SITE } from "@/components/learn-shell";
+import { PageShell, SignupCta, SITE } from "@/components/page-shell";
 import { WhyCard, whyHref } from "@/components/why-card";
 import { PriceChart } from "@/components/price-chart";
 import { getPriceHistory } from "@/lib/prices";
-import { findStock } from "@/lib/learn/stocks";
+import { findStock } from "@/lib/stock-entry";
 import { direction, isSessionDate, longDate, percentText } from "@/lib/why";
-import styles from "@/app/learn/learn.module.css";
+import styles from "@/components/page.module.css";
 
 type Props = { params: Promise<{ symbol: string; date: string }> };
 
@@ -74,7 +74,7 @@ export default async function WhyPage({ params }: Props) {
   };
 
   return (
-    <LearnShell
+    <PageShell
       crumbs={[{ name: "Why stocks moved", href: "/why" }, { name: entry.stock.symbol, href: `/why/${entry.slug}` }, { name: longDate(page.sessionDate), href: whyHref(explainer) }]}
       jsonLd={[article]}
     >
@@ -128,9 +128,9 @@ export default async function WhyPage({ params }: Props) {
       )}
 
       <p className={styles.related}>
-        <Link href={`/learn/stocks/${entry.slug}`}>What {entry.name} does, explained simply</Link> · <Link href={`/why/${entry.slug}`}>Every {entry.stock.symbol} explainer</Link> · <Link href="/why">Why stocks moved</Link>
+        <Link href={`/why/${entry.slug}`}>Every {entry.stock.symbol} explainer</Link> · <Link href="/why">Why stocks moved</Link>
       </p>
       <p className={styles.note}>Written from the closing prices and the headlines published around that day. Educational information, not financial advice.</p>
-    </LearnShell>
+    </PageShell>
   );
 }

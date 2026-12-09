@@ -7,7 +7,6 @@ import { trackServerNow } from "@/lib/analytics-server";
 import { hasSesConfig } from "@/lib/newsletter/ses";
 import { sendDigestToSubscriber, type BriefCache } from "@/lib/newsletter/send-digest";
 import { hasBriefWriterConfig } from "@/lib/newsletter/write-brief";
-import { refreshLearn } from "@/lib/learn/refresh";
 import { refreshWhy } from "@/lib/instant/refresh-why";
 
 export const maxDuration = 300;
@@ -24,16 +23,8 @@ export async function GET(request: Request) {
     return NextResponse.json({ ok: true, skipped: "not 5 PM in New York" });
   }
 
-  // After the response is sent (so it never delays the brief), refresh the Learn section: today's market recap,
-  // a new guide and a batch of stock pages. It runs after the send so the brief gets the market data quota first.
-  after(async () => {
-    try {
-      console.log("learn refresh:", JSON.stringify(await refreshLearn()));
-    } catch (error) {
-      console.error("learn refresh failed", error);
-    }
-  });
-  // Alongside it, write "why did it move" pages for the day's biggest movers (/why). Its own deadline keeps it inside the time limit.
+  // After the response is sent (so it never delays the brief), write "why did it move" pages for the day's biggest
+  // movers (/why). Its own deadline keeps it inside the time limit.
   after(async () => {
     try {
       console.log("why refresh:", JSON.stringify(await refreshWhy(Date.now() + 200_000)));

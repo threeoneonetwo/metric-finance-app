@@ -34,7 +34,7 @@
     "tailwindcss": "^4",
     "typescript": "^5"
   },
-  "description": "Metric Finance is a personalized newsletter service for young professionals investing directly in US equities. This is currently the landing page and signup flow only, ahead of a broader rebuild.",
+  "description": "Metric Finance: a free daily brief that explains up to five US stocks like you're 5, posted every trading day at 5 PM ET.",
   "main": "index.js",
   "directories": {
     "lib": "lib"

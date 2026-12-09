@@ -29,7 +29,7 @@ async function loadMovers(): Promise<Mover[]> {
         changePercent: move.changePercent,
         date: move.date,
         closes: move.history.map((day) => day.close),
-        href: page ? whyHref(page) : `/learn/stocks/${move.symbol.toLowerCase().replace(/\./g, "-")}`,
+        href: page ? whyHref(page) : `/why/${move.symbol.toLowerCase().replace(/\./g, "-")}`,
         explained: Boolean(page),
       };
     });

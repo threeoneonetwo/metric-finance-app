@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import styles from "@/app/learn/learn.module.css";
+import styles from "@/components/page.module.css";
 
 // Company logo from the market data provider's image host, with a letter fallback when none exists.
 export function StockLogo({ symbol, large = false }: { symbol: string; large?: boolean }) {

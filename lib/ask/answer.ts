@@ -1,5 +1,5 @@
 import type { StoredBriefFacts } from "@/db/schema";
-import { scrub } from "@/lib/learn/claude";
+import { scrub } from "@/lib/scrub";
 
 // Answers a follow up question about one saved brief. The model only sees that brief, the facts it was written
 // from and the reader's watchlist, and must classify the question before answering. The route applies the

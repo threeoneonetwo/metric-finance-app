@@ -1,6 +1,6 @@
 import { ImageResponse } from "next/og";
 
-// Share images for Learn pages (1200x630, the size LinkedIn, X, Facebook, iMessage and Slack all expect).
+// Share images for /why pages (1200x630, the size LinkedIn, X, Facebook, iMessage and Slack all expect).
 // One consistent card: brand mark, a short label, a large title with the "like you're 5" accent, and company logos.
 
 export const OG_SIZE = { width: 1200, height: 630 };

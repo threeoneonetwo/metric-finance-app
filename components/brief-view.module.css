@@ -82,7 +82,7 @@
 @keyframes proPop { from { opacity: 0; transform: translateY(14px) scale(.97); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .proOverlay, .proCard { animation: none; } }
 
-/* ============ Loading animations and hover effects (matching Learn) ============ */
+/* ============ Loading animations and hover effects  ============ */
 @keyframes bvFadeUp { from { opacity: 0; transform: translateY(22px); } to { opacity: 1; transform: none; } }
 @keyframes bvDrift { 0% { transform: translate3d(0, 0, 0) scale(1); } 50% { transform: translate3d(2%, 3%, 0) scale(1.06); } 100% { transform: translate3d(-2%, 1%, 0) scale(1); } }
 @keyframes bvShine { from { transform: translateX(-120%) skewX(-20deg); } to { transform: translateX(220%) skewX(-20deg); } }

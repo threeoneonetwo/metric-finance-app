@@ -1,4 +1,4 @@
-/* Learn section design: dark glass surfaces, a soft blue glow behind each page header, roomy type. */
+/* Page design for the /why pages: dark glass surfaces, a soft blue glow behind each page header, roomy type. */
 .page { position: relative; min-height: 100vh; background: #05070d; color: #fff; font-family: Arial, sans-serif; -webkit-font-smoothing: antialiased; overflow-x: clip; }
 .page::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 720px; background: radial-gradient(55% 65% at 50% 0%, rgba(92, 130, 255, .34), transparent 72%), radial-gradient(30% 40% at 90% 6%, rgba(155, 110, 255, .2), transparent 70%), radial-gradient(30% 40% at 8% 10%, rgba(60, 200, 190, .1), transparent 70%); pointer-events: none; }
 .main { position: relative; width: min(1152px, calc(100% - 40px)); margin: 0 auto; padding: 56px 0 96px; }
@@ -157,7 +157,7 @@
 .card .chips li::before { display: none; }
 .logo { border: 1px solid rgba(255, 255, 255, .18); }
 
-/* Centered hero on the Learn hub */
+/* Centered hero on the /why hub */
 .hero { display: flex; flex-direction: column; align-items: center; padding: 28px 0 8px; text-align: center; }
 .hero .h1 { margin-left: auto; margin-right: auto; font-size: clamp(34px, 6.4vw, 68px); }
 .hero .lead { margin-left: auto; margin-right: auto; }
@@ -312,7 +312,7 @@
 }
 .stockHead .h1 { animation: none; }
 
-/* Same cursor glow and hover feel on every card, fact tile, side panel and FAQ row across all Learn pages */
+/* Same cursor glow and hover feel on every card, fact tile, side panel and FAQ row across all /why pages */
 .card, .asideCard, .facts div, .faq details, .asideCta, .cta { position: relative; }
 .card::after, .asideCard::after, .facts div::after, .faq details::after, .asideCta::after {
   content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity 220ms ease;

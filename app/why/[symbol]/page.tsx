@@ -5,11 +5,11 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { listWhyPagesForSymbol } from "@/db/why";
 import { InstantExplainer } from "@/components/instant-explainer";
-import { LearnShell, SignupCta } from "@/components/learn-shell";
+import { PageShell, SignupCta } from "@/components/page-shell";
 import { WhyCard, whyHref } from "@/components/why-card";
-import { findStock } from "@/lib/learn/stocks";
+import { findStock } from "@/lib/stock-entry";
 import { longDate, percentText } from "@/lib/why";
-import styles from "@/app/learn/learn.module.css";
+import styles from "@/components/page.module.css";
 
 type Props = { params: Promise<{ symbol: string }> };
 
@@ -39,7 +39,7 @@ export default async function WhyStockPage({ params }: Props) {
   const [latest, ...earlier] = pages;
 
   return (
-    <LearnShell crumbs={[{ name: "Why stocks moved", href: "/why" }, { name: entry.stock.symbol, href: `/why/${entry.slug}` }]}>
+    <PageShell crumbs={[{ name: "Why stocks moved", href: "/why" }, { name: entry.stock.symbol, href: `/why/${entry.slug}` }]}>
       <span className={styles.eyebrow}>{entry.stock.exchange}: {entry.stock.symbol}</span>
       <h1 className={styles.h1}>Why is {entry.name} ({entry.stock.symbol}) stock up or down?</h1>
       <p className={styles.lead}>What happened to {entry.stock.symbol} at the close, and why, in words anyone can follow.</p>
@@ -50,7 +50,7 @@ export default async function WhyStockPage({ params }: Props) {
           <WhyCard explainer={latest.explainer} title="h3" shareLink />
         </>
       ) : (
-        <InstantExplainer from="learn" symbol={entry.stock.symbol} name={entry.name} />
+        <InstantExplainer from="why" symbol={entry.stock.symbol} name={entry.name} />
       )}
 
       {earlier.length > 0 && (
@@ -74,8 +74,8 @@ export default async function WhyStockPage({ params }: Props) {
         body={`Each trading day at 5 PM ET we post what happened to ${entry.name} and your other stocks, and why. Free.`}
       />
       <p className={styles.related}>
-        <Link href={`/learn/stocks/${entry.slug}`}>What {entry.name} does, explained simply</Link> · <Link href="/why">Why stocks moved</Link>
+        <Link href="/why">Why stocks moved</Link>
       </p>
-    </LearnShell>
+    </PageShell>
   );
 }

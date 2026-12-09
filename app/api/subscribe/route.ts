@@ -75,7 +75,7 @@ export async function POST(request: Request) {
 
   // The visitor's anonymous PostHog id links this signup to the visit that led to it.
   const visitorId = body.visitorId && body.visitorId.length <= 100 ? body.visitorId : undefined;
-  // Where the signup came from (the homepage form, an instant explainer, a Learn page), so we can see which one works.
+  // Where the signup came from (the homepage form, an instant explainer, a /why page), so we can see which one works.
   const source = body.source && /^[a-z_]{1,30}$/.test(body.source) ? body.source : "home_form";
   const internal = isInternalEmail(subscriber.email);
   if (subscriber.active) {

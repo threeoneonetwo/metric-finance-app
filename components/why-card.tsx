@@ -1,4 +1,4 @@
-// The explainer card: what a stock did at a close and why. Used by the homepage search, the Learn stock pages and the
+// The explainer card: what a stock did at a close and why. Used by the homepage search, the /why stock pages and the
 // /why pages, so they always look the same. No state, so it works in both server and client components.
 import Link from "next/link";
 import { StockLogo } from "./stock-logo";

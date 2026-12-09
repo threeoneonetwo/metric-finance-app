@@ -7,7 +7,6 @@ import { WatchlistMoves, type WatchlistMove } from "./watchlist-moves";
 import { SiteFooter } from "./site-footer";
 import { SiteHeader } from "./site-header";
 import styles from "./newsletter-landing.module.css";
-import { RoadmapLink } from "./roadmap-link";
 import { StockPicker } from "./stock-picker";
 import type { Stock } from "@/lib/stocks";
 import { stocksInWords } from "@/lib/plan";
@@ -131,11 +130,9 @@ export function ManageWatchlist({ token, exp, sig, email, initialPicks, maxPicks
 
           </div>
 
-          {/* Side column: past briefs by week, the roadmap card and account links. */}
+          {/* Side column: past briefs by week and account links. */}
           <aside className={styles.dashboardSide}>
           <PastBriefs briefings={briefings} linkQuery={`token=${token}&exp=${exp}&sig=${sig}`} />
-
-          <RoadmapLink creds={{ token, exp, sig }} from="dashboard" />
 
           <a className={styles.manageUnsubscribe} href={`/api/unsubscribe?token=${token}`}>
             Unsubscribe from the brief

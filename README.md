@@ -1,76 +1,47 @@
 # Metric Finance
 
-Metric Finance is a personalized weekly newsletter for young professionals
-investing directly in US equities: pick the stocks you follow and get a plain-English
-briefing on price action, fundamentals, peers, and the news that matters.
+Metric Finance is a free daily brief that explains up to five US stocks like
+you're 5. Every trading day at 5 PM ET (right after the close) each reader gets
+a brief on the website covering what their stocks did and why, the company
+numbers, how each stacks up against its rivals and the news that matters, plus
+a box to ask follow up questions. A short email links to it.
 
-This repo currently ships the landing page and signup flow only. The product
-is undergoing a rebuild into the full newsletter service, so the market-data,
-report-generation, and broker-integration layers that previously lived here
-have been removed.
+Anyone can also search a stock on the homepage and read a free explainer of its
+last close. Those explainers are published at `/why/[symbol]/[date]`.
 
-## Tech Stack
+Live at [metricfinance.app](https://metricfinance.app). See `CLAUDE.md` for how
+everything works and the rules for changing it.
 
-- Next.js 15
-- React 19
-- Postgres with Drizzle ORM
-- Tailwind CSS 4
+## Tech stack
 
-## Getting Started
+- Next.js 16 (App Router), React 19, TypeScript
+- Tailwind CSS 4 and CSS Modules
+- Neon Postgres with Drizzle ORM
+- Amazon SES for email, Anthropic API for the writing
+- PostHog and Google Analytics for tracking
+- Hosted on Vercel; every push to `main` deploys to production
 
-Install dependencies:
+## Getting started
 
 ```bash
 npm install
+cp .env.example .env.local   # then fill in the values
+npm run dev                  # http://localhost:3000
 ```
 
-Create a local environment file:
+Before committing, both of these must pass:
 
 ```bash
-cp .env.example .env.local
+npx tsc --noEmit
+npm run lint
 ```
 
-Run the development server:
-
-```bash
-npm run dev
-```
-
-Open [http://localhost:3000](http://localhost:3000).
+`npm run build` checks a production build.
 
 ## Database
 
-The app uses Postgres through Drizzle ORM. Set `DATABASE_URL` in `.env.local`
-for local development and in Vercel project environment variables for
-production.
-
-Create or update the database tables:
-
-```bash
-npm run db:migrate
-```
-
-The only table in active use today is `product_events`, which backs basic
-product analytics (landing page views, etc.).
-
-## Product Analytics
-
-PostHog tracks product usage when these public environment variables are set:
-
-```bash
-NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN=your_posthog_project_token
-NEXT_PUBLIC_POSTHOG_HOST=https://us.i.posthog.com
-```
-
-Set `localStorage.metric_owner = "1"` in your browser to exclude your own
-testing from GA and PostHog.
-
-## Scripts
-
-```bash
-npm run dev
-npm run lint
-npm run build
-npm run db:generate
-npm run db:migrate
-```
+Set `DATABASE_URL` in `.env.local` locally and in the Vercel project settings
+for production. Migrations are plain SQL files written by hand in
+`db/migrations/` and run against Neon manually; they are not applied on
+deploy. (`drizzle-kit generate` produces wrong output because its snapshots are
+stale, so don't use it.)

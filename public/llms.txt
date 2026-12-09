@@ -15,7 +15,7 @@ Metric Finance is for everyday investors, especially young professionals, who ow
 ## Key facts
 
 - Price: free.
-- Coverage: a curated list of the most followed US stocks on the Nasdaq and New York Stock Exchange.
+- Coverage: any stock listed on the Nasdaq, the New York Stock Exchange or NYSE American.
 - Watchlist: up to 5 stocks per subscriber; change them or unsubscribe any time.
 - Timing: one brief is posted on the website every trading day at 5 PM ET, covering that day's trading. Subscribers get a short email with a link when it is up, and can read every brief on their dashboard.
 - Not investment advice.
@@ -23,8 +23,7 @@ Metric Finance is for everyday investors, especially young professionals, who ow
 ## Links
 
 - [Sign up](https://metricfinance.app/): choose your stocks and enter your email.
-- [Learn: stock guides, glossary and beginner guides](https://metricfinance.app/learn): simple explainers for popular US stocks, covering what each company does, how it makes money and what moves its price.
-- [Daily stock market recap](https://metricfinance.app/learn/market-today): a quick recap in simple words after every trading day.
+- [Why stocks moved](https://metricfinance.app/why): a short explainer in simple words for the biggest moves after every close, and for any stock someone searches.
 - [Privacy policy](https://metricfinance.app/privacy)
 - [Terms](https://metricfinance.app/terms)
 - Contact: vanshpandita11@gmail.com
