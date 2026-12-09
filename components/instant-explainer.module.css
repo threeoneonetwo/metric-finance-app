@@ -87,7 +87,7 @@
 
 /* Homepage hero search and the signup section under it */
 .heroSearch { position: relative; z-index: 5; max-width: 720px; margin: 0 auto; }
-.signupBox { max-width: 720px; margin: 0 auto; scroll-margin-top: 96px; }
+.signupBox { max-width: 720px; margin: 0 auto; scroll-margin-top: 96px; text-align: left; }
 .trySection { scroll-margin-top: 40px; }
 .shareLink { color: #9fb6ff; text-decoration: underline; text-underline-offset: 3px; }
 .shareLink:hover { color: #fff; }

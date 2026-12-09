@@ -45,6 +45,7 @@
 .heroInner { position: relative; z-index: 1; max-width: 1080px; margin: 0 auto; text-align: center; }
 .hero h1 { max-width: 920px; margin: 0 auto 24px; color: #fff; font-size: clamp(55px, 6.2vw, 88px); font-weight: 800; line-height: .98; letter-spacing: -.05em; text-wrap: balance; }
 .heroCopy { max-width: 640px; margin: 0 auto 54px; color: var(--muted); font-size: 18.5px; line-height: 1.65; }
+.heroLead { color: #fff; font-weight: 700; }
 
 .fadeUp { animation: fadeUp .8s cubic-bezier(0.16, 1, 0.3, 1) both; }
 .heroInner h1.fadeUp { animation-name: slideUp; }
