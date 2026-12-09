@@ -63,7 +63,7 @@
 .mailIdea { border-radius: 14px; }
 .page .cta { border-radius: 14px; }
 
-@media (max-width: 760px) { .intro h1 { white-space: nowrap; font-size: min(46px, calc((100vw - 40px) / 16.4)); } }
+@media (max-width: 760px) { .intro h1 { font-size: clamp(28px, 8vw, 36px); text-wrap: balance; } }
 
 /* ============ Loading animations and hover effects  ============ */
 @keyframes sbFadeUp { from { opacity: 0; transform: translateY(22px); } to { opacity: 1; transform: none; } }

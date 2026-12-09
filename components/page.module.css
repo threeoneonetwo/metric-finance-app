@@ -329,3 +329,9 @@
 .hero + .stats { margin-top: 8px; }
 @supports (animation-timeline: view()) { .facts div { animation: fadeUp linear both; animation-timeline: view(); animation-range: entry 0% entry 30%; } }
 @media (prefers-reduced-motion: reduce) { .facts div { animation: none !important; } }
+
+/* Long question headlines on the /why explainer pages: smaller on phones so they take three lines, not four or five. */
+@media (max-width: 520px) {
+  .h1 { font-size: clamp(26px, 7vw, 30px); line-height: 1.08; }
+  .hero .h1 { font-size: clamp(32px, 8.6vw, 38px); }
+}
