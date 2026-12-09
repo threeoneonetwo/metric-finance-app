@@ -8,6 +8,7 @@ import { hasSesConfig } from "@/lib/newsletter/ses";
 import { sendDigestToSubscriber, type BriefCache } from "@/lib/newsletter/send-digest";
 import { hasBriefWriterConfig } from "@/lib/newsletter/write-brief";
 import { refreshWhy } from "@/lib/instant/refresh-why";
+import { BRIEFS_PAUSED } from "@/lib/newsletter/paused";
 
 export const maxDuration = 300;
 
@@ -16,6 +17,10 @@ export async function GET(request: Request) {
   const secret = process.env.CRON_SECRET;
   if (!secret || authHeader !== `Bearer ${secret}`) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
+  if (BRIEFS_PAUSED) {
+    return NextResponse.json({ ok: true, skipped: "briefs paused" });
   }
 
   // Two UTC schedules cover daylight saving; only the one that lands on 5 PM in New York sends.

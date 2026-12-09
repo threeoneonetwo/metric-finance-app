@@ -6,6 +6,7 @@ import { gatherBriefFacts } from "@/lib/newsletter/brief-data";
 import { hasFmpConfig } from "@/lib/newsletter/market-data";
 import { hasSesConfig } from "@/lib/newsletter/ses";
 import { sendDigestToSubscriber } from "@/lib/newsletter/send-digest";
+import { BRIEFS_PAUSED } from "@/lib/newsletter/paused";
 import { hasBriefWriterConfig } from "@/lib/newsletter/write-brief";
 
 // The first brief is written after the redirect, so confirming is instant; the writing itself can take a minute.
@@ -55,7 +56,7 @@ export async function POST(request: Request) {
 }
 
 async function sendFirstBriefing(subscriber: { id: string; email: string; tickers: string[]; unsubscribeToken: string }) {
-  if (subscriber.tickers.length === 0) return;
+  if (BRIEFS_PAUSED || subscriber.tickers.length === 0) return;
   if (!hasSesConfig()) {
     console.error("verify: SES is not configured");
     return;

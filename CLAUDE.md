@@ -79,6 +79,7 @@ Next.js 16 (App Router, React 19, TypeScript), Tailwind + CSS Modules, Drizzle O
 Homepage title and description target "stocks explained like you're 5" (see `app/page.tsx`). Canonical host is `metricfinance.app` (www redirects to it). Sitemap: `app/sitemap.ts`. AI-crawler summary: `public/llms.txt`. Search Console and Bing Webmaster Tools are used for indexing.
 
 ## Known open items
+- The daily brief is paused (December 2026): `BRIEFS_PAUSED` in `lib/newsletter/paused.ts` makes the 5 PM cron (and its /why refresh) and the first brief on email confirmation do nothing. Set it to false and deploy to resume. `/api/test-send` still works for manual tests.
 - Anthropic API credit needs topping up and auto-reload turned on; a failed daily brief emails the owner.
 
 ## Reader limits (IU students)
