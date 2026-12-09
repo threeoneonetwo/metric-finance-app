@@ -190,7 +190,7 @@ export function NewsletterLanding({ movers = [] }: { movers?: Mover[] }) {
 
         <div className={styles.heroInner}>
           <h1 className={styles.fadeUp} style={{ animationDelay: "0ms" }}>Your stocks,<br />in plain<br className={styles.mobileBreak} /> English</h1>
-          <p className={styles.heroCopy}>Pick up to {stocksInWords(limits.stocks)} stocks you own or watch. Every trading day at 5 PM ET, you get one short brief on what moved and why. No jargon, no finance degree needed.</p>
+          <p className={styles.heroCopy}>Pick up to {stocksInWords(limits.stocks)} stocks you own or watch and every trading day at 5 PM ET we explain what moved and why without the jargon</p>
 
           {/* Daily brief signup: pick up to five stocks (or more for IU emails) and get a brief on them every trading day. */}
           <div id="signup" className={instantStyles.signupBox}>
