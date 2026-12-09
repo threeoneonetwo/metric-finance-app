@@ -1,4 +1,4 @@
-import { IU_LIMITS, limitsFor } from "@/lib/plan";
+import { READER_LIMITS, limitsFor } from "@/lib/plan";
 import { randomBytes } from "crypto";
 import { eq } from "drizzle-orm";
 import { getDb } from "./client";
@@ -97,8 +97,8 @@ export async function updateTickersByToken(token: string, tickers: string[]) {
   const db = getDb();
   if (!db) return null;
 
-  // The route has already applied this reader's own limit; this is only the highest limit anyone can have.
-  const normalized = tickers.map((ticker) => ticker.trim().toUpperCase()).slice(0, IU_LIMITS.stocks);
+  // The route has already applied this reader's limit; this is a backstop.
+  const normalized = tickers.map((ticker) => ticker.trim().toUpperCase()).slice(0, READER_LIMITS.stocks);
 
   const [updated] = await db
     .update(subscribers)

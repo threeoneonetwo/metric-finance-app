@@ -79,7 +79,7 @@ export async function POST(request: Request) {
     return respond(guard.reason, guard.reason === "advice" ? adviceReply() : outsideReply(guard.symbols, watchlist));
   }
 
-  // Only questions that reach the model count toward the daily allowance (IU readers get more, see lib/plan.ts).
+  // Only questions that reach the model count toward the daily allowance (see lib/plan.ts).
   const dailyQuestions = limitsFor(subscriber.email).questions;
   let remaining = dailyQuestions;
   const day = new Intl.DateTimeFormat("en-CA", { timeZone: "America/New_York" }).format(new Date());

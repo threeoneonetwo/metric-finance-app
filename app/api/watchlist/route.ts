@@ -23,7 +23,6 @@ export async function POST(request: Request) {
   if (!isValidManageLink(body.token, body.exp, body.sig)) {
     return NextResponse.json({ error: "This link has expired" }, { status: 403 });
   }
-  // The allowance depends on the reader's email (IU addresses get more), so look them up first.
   const current = await findSubscriberByToken(body.token);
   if (!current) {
     return NextResponse.json({ error: "We couldn't find that subscription" }, { status: 404 });
