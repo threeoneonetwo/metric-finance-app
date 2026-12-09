@@ -74,3 +74,15 @@ export const whyPages = pgTable("why_pages", {
   content: jsonb("content").$type<Record<string, unknown>>().notNull(),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 }, (table) => [primaryKey({ columns: [table.symbol, table.sessionDate] })]);
+
+// watchlist_follows: when each reader started following each stock (dashboard "since you followed").
+// Created by db/migrations/0011_watchlist_follows.sql.
+export const watchlistFollows = pgTable(
+  "watchlist_follows",
+  {
+    subscriberId: uuid("subscriber_id").notNull(),
+    symbol: text("symbol").notNull(),
+    followedAt: timestamp("followed_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [primaryKey({ columns: [table.subscriberId, table.symbol] })],
+);

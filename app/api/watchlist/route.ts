@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { allResolvable } from "@/lib/stock-lookup";
 import { findSubscriberByToken, updateTickersByToken } from "@/db/subscribers";
+import { syncFollows } from "@/db/follows";
 import { limitsFor } from "@/lib/plan";
 import { isInternalEmail, trackServer } from "@/lib/analytics-server";
 import { isValidManageLink } from "@/lib/manage-link";
@@ -40,6 +41,8 @@ export async function POST(request: Request) {
   if (!subscriber) {
     return NextResponse.json({ error: "We couldn't find that subscription" }, { status: 404 });
   }
+
+  await syncFollows(subscriber.id, tickers);
 
   await trackServer({
     event: "watchlist_changed",
