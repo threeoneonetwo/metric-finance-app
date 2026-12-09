@@ -10,7 +10,7 @@ import styles from "@/components/page.module.css";
 export const revalidate = 3600;
 
 export const metadata: Metadata = {
-  title: "Why Did These Stocks Move Today? Explained Like You're 5 | Metric Finance",
+  title: "Why Did These Stocks Move Today? Explained in Plain English | Metric Finance",
   description: "After every trading day we explain the biggest stock moves in plain words: what happened at the close, why it matters and what it doesn't prove.",
   alternates: { canonical: "/why" },
 };

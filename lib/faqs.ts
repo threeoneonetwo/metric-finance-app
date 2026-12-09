@@ -2,7 +2,7 @@
 export const FAQS = [
   {
     question: "What is Metric Finance?",
-    answer: "A free daily brief that explains your stocks like you're 5. You pick up to five US stocks, and every trading day at 5 PM ET we tell you what moved, why, and what it means, without the jargon.",
+    answer: "A free daily brief that explains your stocks in plain English. You pick up to five US stocks, and every trading day at 5 PM ET we tell you what moved, why, and what it means, without the jargon.",
   },
   {
     question: "Who is it for?",

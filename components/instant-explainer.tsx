@@ -20,7 +20,7 @@ type Result = { symbol: string; name: string };
 const QUICK_PICKS = ["NVDA", "TSLA", "AAPL", "AMZN", "PLTR"];
 
 // What we tell people while they wait (it can take a few seconds the first time a stock is asked for).
-const WAIT_LINES = ["Checking the last close", "Reading the latest headlines", "Writing it like you're 5"];
+const WAIT_LINES = ["Checking the last close", "Reading the latest headlines", "Putting it in plain English"];
 
 type Props = {
   /** Where it sits: "home" shows a search box, "why" explains the page's own stock. */

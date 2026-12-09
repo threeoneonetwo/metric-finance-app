@@ -424,7 +424,7 @@
 .mobileBreak { display: none; }
 @media (max-width: 760px) {
   .mobileBreak { display: inline; }
-  .hero h1 { font-size: min(84px, calc((100vw - 40px) / 5.3)); line-height: .96; letter-spacing: -.05em; }
+  .hero h1 { font-size: min(84px, calc((100vw - 40px) / 5.8)); line-height: .96; letter-spacing: -.05em; }
 }
 
 /* ── What lands in your inbox: editorial list ── */

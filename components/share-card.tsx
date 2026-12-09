@@ -5,7 +5,7 @@ import { trackPostHogEvent } from "@/lib/posthog";
 import styles from "./brief-view.module.css";
 
 const SITE = "https://metricfinance.app";
-const MESSAGE = "I get a free daily brief on why my stocks moved, explained like I'm 5. Worth a look:";
+const MESSAGE = "I get a free daily brief on why my stocks moved, in plain English. Worth a look:";
 
 type Channel = "native" | "copy" | "whatsapp" | "sms" | "x";
 
