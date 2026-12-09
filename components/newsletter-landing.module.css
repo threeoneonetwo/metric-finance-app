@@ -394,19 +394,21 @@
 
 /* ── One line text on phones: sizes scale with the screen instead of wrapping ── */
 @media (max-width: 760px) {
-  .hero h1, .quoteHead h2, .faqInner h2, .ctaPanel h2, .manageHeading,
+  .hero h1, .quoteHead h2, .faqInner h2, .ctaPanel h2,
   .kicker, .stats strong, .stats span, .stepRow, .success h2, .successTitle, .emailRow button, .sampleLink, .manageBack, .ctaPrimary, .ctaSecondary {
     white-space: nowrap;
   }
   .hero h1 { font-size: min(64px, calc((100vw - 40px) / 8.9)); letter-spacing: -.045em; }
   .faqInner h2 { font-size: min(36px, calc((100vw - 40px) / 13.6)); }
-  .manageHeading { font-size: min(36px, calc((100vw - 40px) / 18.5)); }
+  /* Account and legal page headings: up to two balanced lines at a readable size instead of one tiny line. */
+  .manageHeading { font-size: clamp(26px, 7.4vw, 34px); text-wrap: balance; }
   .legal h2 { white-space: nowrap; font-size: min(22px, calc((100vw - 40px) / 19)); }
   .stats strong { font-size: min(12.5px, calc((100vw - 88px) / 24)); }
   .stats span { font-size: min(7px, calc((100vw - 88px) / 38)); letter-spacing: .04em; }
   .emailRow button, .sampleLink { font-size: min(12.5px, calc((100vw - 40px) / 22)); letter-spacing: .1em; padding-left: 12px; padding-right: 12px; }
-  .stepRow { font-size: min(9px, calc((100vw - 80px) / 30)); }
-  .kicker { font-size: min(10.5px, calc((100vw - 40px) / 26)); letter-spacing: .14em; }
+  /* Both signup step labels match: 12px, tighter spacing so each still fits on one line. */
+  .stepRow, .emailStep { font-size: 12px; letter-spacing: .08em; white-space: nowrap; }
+  .kicker { font-size: 12px; letter-spacing: .14em; }
 }
 
 /* ── Compact boxes ── */
@@ -420,11 +422,9 @@
   .stats > div { min-height: 64px; padding: 10px 6px; }
 }
 
-/* ── Bigger hero headline on phones: three short lines, each one line ── */
-.mobileBreak { display: none; }
+/* ── Hero headline on phones: two lines ("Your stocks," / "in plain English"), sized so the longer line fills the width ── */
 @media (max-width: 760px) {
-  .mobileBreak { display: inline; }
-  .hero h1 { font-size: min(84px, calc((100vw - 40px) / 5.8)); line-height: .96; letter-spacing: -.05em; }
+  .hero h1 { font-size: min(84px, calc((100vw - 40px) / 6.9)); line-height: .98; letter-spacing: -.05em; }
 }
 
 /* ── What lands in your inbox: editorial list ── */

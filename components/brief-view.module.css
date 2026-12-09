@@ -22,7 +22,7 @@
 @media (max-width: 760px) {
   .shareButtons > * { flex: 1 1 calc(50% - 8px); }
   .main { padding: 36px 16px 64px; }
-  .title { white-space: nowrap; font-size: min(40px, calc((100vw - 32px) / 11)); }
+  .title { font-size: clamp(28px, 8vw, 36px); text-wrap: balance; }
   .frameWrap { border-radius: 18px; }
   .actions a { width: 100%; }
 }
