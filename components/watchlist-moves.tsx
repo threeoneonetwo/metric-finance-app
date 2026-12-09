@@ -21,7 +21,7 @@ export function WatchlistMoves({ moves }: { moves: WatchlistMove[] }) {
           const up = move.changePercent >= 0;
           return (
             <li key={move.symbol}>
-              <Link href={`/learn/stocks/${move.symbol.toLowerCase().replace(/\./g, "-")}`}>
+              <Link href={`/why/${move.symbol.toLowerCase().replace(/\./g, "-")}`}>
                 <StockLogo symbol={move.symbol} />
                 <span className={styles.watchMovesName}><strong>{move.symbol}</strong><small>{move.name}</small></span>
                 <span className={styles.watchMovesSpark}><Sparkline history={move.closes.map((close, index) => ({ date: String(index), close }))} up={up} /></span>

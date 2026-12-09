@@ -76,11 +76,6 @@ body {
   position: relative;
 }
 
-/* Clip instead of hide, so sticky elements on these pages still stick. */
-body > main:has(> [data-texture="landing"]) {
-  overflow-x: clip;
-}
-
 body > main {
   background: var(--background);
   box-shadow: 0 0 0 1px var(--metric-black), 0 0 64px rgba(0, 0, 0, 0.5);

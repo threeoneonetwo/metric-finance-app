@@ -2,10 +2,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { listRecentWhyPages } from "@/db/why";
-import { LearnShell, SignupCta } from "@/components/learn-shell";
+import { PageShell, SignupCta } from "@/components/page-shell";
 import { whyHref } from "@/components/why-card";
 import { longDate, percentText } from "@/lib/why";
-import styles from "@/app/learn/learn.module.css";
+import styles from "@/components/page.module.css";
 
 export const revalidate = 3600;
 
@@ -23,7 +23,7 @@ export default async function WhyHub() {
   const grouped = [...days.entries()].slice(0, 10).map(([date, items]) => [date, [...items].sort((a, b) => Math.abs(b.explainer.changePercent ?? 0) - Math.abs(a.explainer.changePercent ?? 0))] as const);
 
   return (
-    <LearnShell crumbs={[{ name: "Why stocks moved", href: "/why" }]}>
+    <PageShell crumbs={[{ name: "Why stocks moved", href: "/why" }]}>
       <div className={styles.hero}>
         <span className={styles.eyebrow}>After every close</span>
         <h1 className={styles.h1}>Why did these stocks move?</h1>
@@ -49,6 +49,6 @@ export default async function WhyHub() {
       ))}
 
       <SignupCta title="Get your own stocks explained every day" body="Pick up to five stocks and we post a free brief at 5 PM ET on what moved and why." />
-    </LearnShell>
+    </PageShell>
   );
 }

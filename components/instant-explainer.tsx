@@ -1,8 +1,8 @@
 "use client";
 
-// "Try it first": a visitor picks a stock (or is already on its Learn page) and reads a short explainer of what happened to it
+// "Try it first": a visitor picks a stock (or is already on its /why page) and reads a short explainer of what happened to it
 // at the last close, in the same voice as the daily brief, without giving us their email. Under it we offer that stock daily:
-// on the homepage it is added to the signup picker below, on Learn pages there is an email box right there.
+// on the homepage it is added to the signup picker below, on /why pages there is an email box right there.
 // Nothing is fetched until someone clicks, so crawlers never run it.
 import { FormEvent, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -23,8 +23,8 @@ const QUICK_PICKS = ["NVDA", "TSLA", "AAPL", "AMZN", "PLTR"];
 const WAIT_LINES = ["Checking the last close", "Reading the latest headlines", "Writing it like you're 5"];
 
 type Props = {
-  /** Where it sits: "home" shows a search box, "learn" explains the page's own stock. */
-  from: "home" | "learn";
+  /** Where it sits: "home" shows a search box, "why" explains the page's own stock. */
+  from: "home" | "why";
   symbol?: string;
   name?: string;
   /** Homepage only: adds the stock to the signup picker and scrolls there, instead of showing an email box. */
@@ -135,7 +135,7 @@ export function InstantExplainer({ from, symbol: fixedSymbol, name: fixedName, o
   const shownSymbol = explainer?.symbol ?? failure?.symbol ?? null;
 
   return (
-    <div className={`${styles.wrap} ${from === "learn" ? styles.learn : ""}`}>
+    <div className={`${styles.wrap} ${from === "why" ? styles.onPage : ""}`}>
       {from === "home" ? (
         <>
           <div className={styles.searchWrap}>

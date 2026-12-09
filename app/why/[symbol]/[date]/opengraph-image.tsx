@@ -1,7 +1,7 @@
 // The share picture for a "why did this stock move" page: the headline, the stock and its move at the close.
 import { notFound } from "next/navigation";
 import { getWhyPage } from "@/db/why";
-import { findStock } from "@/lib/learn/stocks";
+import { findStock } from "@/lib/stock-entry";
 import { OG_SIZE, OG_TYPE, ogCard } from "@/lib/og";
 import { isSessionDate, percentText } from "@/lib/why";
 

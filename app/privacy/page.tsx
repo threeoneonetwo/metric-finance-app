@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 
 export default function PrivacyPage() {
   return (
-    <LegalPage title="Privacy Policy" updated="October 7, 2026">
+    <LegalPage title="Privacy Policy" updated="December 9, 2026">
       <p>
         Metric Finance (&quot;we&quot;, &quot;us&quot;) is a free daily stock briefing at metricfinance.app, built by Yashna
         Pandugala and Vansh Pandita. This policy explains what we collect when you use the site or subscribe to the
@@ -27,11 +27,6 @@ export default function PrivacyPage() {
           <strong>Questions you ask about a brief.</strong> If you use the follow up box on a brief, we receive the text
           of your question so we can answer it. We do not save the text of your questions or of our answers. We only
           record that a question was asked, its length, and whether it was answered, tied to your random subscriber ID.
-        </li>
-        <li>
-          <strong>Roadmap votes and ideas.</strong> If you vote on the product roadmap, we save which ideas you voted for. If
-          you suggest an idea, we save its text so we can review it, linked to your account. Approved ideas are shown to
-          other readers without your name or email.
         </li>
       </ul>
 

@@ -36,14 +36,6 @@ export function proxy(request: NextRequest) {
     return withOwnerFlag(request, response);
   }
 
-  // Comparisons live at one address with the two stocks in alphabetical order (aapl-vs-nvda). Someone who types or
-  // searches the other order (nvda-vs-aapl) is sent there instead of seeing a "not found" page.
-  if (request.nextUrl.pathname.startsWith("/learn/compare/")) {
-    const [first, second] = request.nextUrl.pathname.slice("/learn/compare/".length).split("-vs-");
-    if (first && second && second.localeCompare(first) < 0) return NextResponse.redirect(new URL(`/learn/compare/${second}-vs-${first}`, request.url), 301);
-    return NextResponse.next();
-  }
-
   // Opening a valid emailed link (or any dashboard visit) keeps this device signed in.
   const response = NextResponse.next();
   const token = hasValidLink(request) ?? session?.token;
@@ -60,6 +52,5 @@ export const config = {
     { source: "/", has: [{ type: "query", key: "owner" }] },
     "/manage",
     "/brief/:id",
-    "/learn/compare/:pair",
   ],
 };

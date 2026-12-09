@@ -17,7 +17,7 @@ Next.js 16 (App Router, React 19, TypeScript), Tailwind + CSS Modules, Drizzle O
 
 ## Rules from the owner
 - Never add Claude as a co-author in commit messages (no `Co-Authored-By` trailer), and don't add "Generated with Claude Code" to PR descriptions.
-- Never use dashes (em dashes, en dashes or hyphens as punctuation) in any content: marketing copy, SEO titles, Learn pages, guides, glossary. Hyphens in compound words are avoided too (write "self driving", not "self-driving").
+- Never use dashes (em dashes, en dashes or hyphens as punctuation) in any content: marketing copy, SEO titles, /why pages, emails. Hyphens in compound words are avoided too (write "self driving", not "self-driving").
 - Don't commit `.env*` files. Secrets live in Vercel env vars.
 
 ## Things that are easy to get wrong
@@ -46,30 +46,33 @@ Next.js 16 (App Router, React 19, TypeScript), Tailwind + CSS Modules, Drizzle O
 - Privacy: the text of questions and answers is never stored or sent to analytics. PostHog gets `brief_question_asked` with status, length and latency only. Keep it that way; the privacy page promises it.
 - `ASK_MODEL` overrides the model (defaults to `CLAUDE_MODEL`). The guard has a test table worth rerunning after edits (see git history of `lib/ask/guard.ts`).
 
-## Learn section (programmatic SEO)
-- Header and footer link to `/learn`, the blog. All programmatic SEO lives there: `/learn/stocks/[symbol]` (a guide for every Nasdaq and NYSE stock; the browse list lives on the `/learn` hub, and `/learn/stocks` 301 redirects to `/learn#stocks`), `/learn/terms/[slug]` (glossary), `/learn/guides/[slug]` (long explainers), `/learn/compare/[a]-vs-[b]` (comparisons).
-- Content sources: `lib/learn/terms.ts`, `lib/learn/guides.ts`, `lib/stock-guides.ts` (hand written, 22 stocks), `lib/learn/stocks.ts` (templates by sector for every other stock). Add new terms and guides to those files; the sitemap picks them up.
-- Stock pages make NO live market data calls. Facts come from `data/us-stocks.json` (all ~7,000 stocks, built from the free SEC list by `scripts/build-us-stocks.mjs`) and `data/stock-profiles.json` (sector, industry, market cap; refresh every stock for free with `node scripts/build-stock-profiles-free.mjs`, which reads Nasdaq's public screener, then fill gaps from the provider with `SYMBOLS=... node --env-file=.env.local scripts/build-stock-profiles.mjs`; about 1,300 listings such as funds, trusts and delisted tickers have no market cap anywhere and keep the plain page). Every stock with a profile gets an automatic "Is X a small, medium or large cap company?" section, a matching title and description, and a market cap FAQ (`sizeInfoFor` in `lib/learn/stocks.ts`, plain arithmetic, no AI). Only stocks with a hand written guide, or an industry and a market cap of at least 300 million (`MIN_INDEXABLE_CAP`, blank check shells excluded), are indexable and in the sitemap; the rest are served with noindex. The 300 biggest are built at deploy time, the rest on first visit.
-- The Learn section updates itself every trading day. After the 5 PM send, `/api/cron/send-daily` runs `refreshLearn()` (`lib/learn/refresh.ts`, in `after()`): it publishes the day's market recap (`/learn/market-today/[date]`), one new guide from the topic queue in `lib/learn/topics.ts` (add topics there), and rewrites about 12 stock pages with Claude using the provider's company profile (the stalest pages first). Content lives in the Neon tables `learn_articles` and `learn_stock_pages` (migration `0007_learn_content.sql`, already applied). Pages fall back to the built in content when a table row is missing. Every string is scrubbed of dashes in `lib/learn/claude.ts`. New URLs are sent to IndexNow (Bing and others); the sitemap rebuilds hourly. Manual run: `GET /api/cron/learn-refresh?only=recap,guide,stocks&limit=12` with `Authorization: Bearer $CRON_SECRET`. Set `LEARN_MODEL` to change the writing model (defaults to `CLAUDE_MODEL`).
-- Signup accepts any stock in `data/us-stocks.json`. The picker searches it through `/api/stocks/search`.
+## Stock data
+- Signup accepts any stock in `data/us-stocks.json` (all ~7,000 Nasdaq and NYSE stocks, built from the free SEC list by `scripts/build-us-stocks.mjs`). The picker searches it through `/api/stocks/search`.
+- `data/stock-profiles.json` holds sector, industry and market cap for each stock. The brief's rivals and the instant explainers read it. Refresh every stock for free with `node scripts/build-stock-profiles-free.mjs` (Nasdaq's public screener), then fill gaps from the provider with `SYMBOLS=... node --env-file=.env.local scripts/build-stock-profiles.mjs`.
+- `findStock` in `lib/stock-entry.ts` looks a stock up by its address slug (BRK.B is `brk-b`) for the /why pages.
 - The FMP market data plan has a small daily call limit (the free tier is about 250). The daily brief uses about 3 calls per unique ticker, so many subscribers following many different stocks will hit it. Upgrade the FMP plan before growing.
+
+## Removed in December 2026
+- The Learn section (`/learn`: about 7,000 templated stock pages, glossary, guides, comparisons and the daily AI written market recap and guide) and the members only roadmap voting board (`/roadmap`) were removed to cut upkeep, AI cost and crawler load. Old URLs 301 redirect in `next.config.ts`: `/learn/stocks/[symbol]` to `/why/[symbol]`, `/learn` and the recaps to `/why`, everything else under `/learn` to the homepage, and `/roadmap` to `/manage`.
+- Their Neon tables (`learn_articles`, `learn_stock_pages`, `roadmap_ideas`, `roadmap_votes`) still exist but nothing reads them. Drop them by hand when sure.
+- Feedback now comes from replies to the brief emails instead of the board.
 
 ## Instant explainers and /why pages
 - The homepage hero is a stock search (`components/instant-explainer.tsx`, API `/api/instant`, logic `lib/instant/explain.ts`). It explains one stock's last finished trading session from Nasdaq's free daily closes (FMP only as a fallback), so it does not use the FMP allowance. One AI write per stock per session, cached; `INSTANT_DAILY_CAP` (default 150) caps fresh writes per day, plus 20 per visitor per hour. Nothing runs until someone clicks.
 - Every explainer is saved as a page at `/why/[symbol]/[date]` (table `why_pages`, migration `0010_why_pages.sql`, already applied; helpers in `db/why.ts`, all cached under the `why-pages` tag). `/why/[symbol]` lists one stock, `/why` is the hub. Pages have share images and are in the sitemap.
-- After the 5 PM send, `refreshWhy()` (`lib/instant/refresh-why.ts`) writes explainers for the day's biggest movers plus popular stocks and pings IndexNow. Manual run: `GET /api/cron/why-refresh` with `Authorization: Bearer $CRON_SECRET`.
-- Signups record where they came from (`source` on `signup_submitted`: `home_form`, `instant_home`, `instant_learn`).
+- After the 5 PM send, `/api/cron/send-daily` runs `refreshWhy()` (`lib/instant/refresh-why.ts`, in `after()`), which writes explainers for the day's biggest movers plus popular stocks and pings IndexNow (`lib/indexnow.ts`). Manual run: `GET /api/cron/why-refresh` with `Authorization: Bearer $CRON_SECRET`.
+- `/why/[symbol]` works for every stock in `data/us-stocks.json`; when a stock has no explainer yet it shows the instant explainer with an email box. The header and footer link to `/why` ("Why stocks moved").
+- Signups record where they came from (`source` on `signup_submitted`: `home_form`, `instant_home`, `instant_why`; older rows may say `instant_learn`).
 
 ## Charts, movers and look
-- Price charts (`components/price-chart.tsx`, server drawn SVG) sit on every Learn stock page and /why page; dots link to that stock's /why pages. Prices come from Nasdaq's free daily history in `lib/prices.ts` (cached 3 hours, no FMP calls).
+- Price charts (`components/price-chart.tsx`, server drawn SVG) sit on every /why explainer page; dots link to that stock's /why pages. Prices come from Nasdaq's free daily history in `lib/prices.ts` (cached 3 hours, no FMP calls).
 - The homepage shows "Biggest moves at the last close" for the 16 most popular stocks (`components/movers-strip.tsx`, loaded in `app/page.tsx`, which revalidates every 30 minutes). The dashboard lists the reader's own stocks the same way and groups past briefs by week.
 - Headlines (h1, h2) use Bricolage Grotesque, loaded in `app/layout.tsx`; body text stays Arial. Keep small text at 12px or more and muted text no darker than about #8b98b8 on the dark background.
-- Comparisons live at the alphabetical order address; `proxy.ts` 301 redirects the reverse order.
 
 ## Vercel free plan (Hobby)
-- The project is on Vercel's free Hobby plan since December 2026, which pauses the site if a monthly limit is passed. The tightest is ISR writes (200K a month). In November, about 376K writes came almost entirely from crawlers rebuilding `/learn/stocks/[symbol]` pages.
+- The project is on Vercel's free Hobby plan since December 2026, which pauses the site if a monthly limit is passed. The tightest is ISR writes (200K a month). In November, about 376K writes came almost entirely from crawlers rebuilding the old Learn stock pages, which is part of why Learn was removed.
 - Rules that keep it low: a page rebuilds as often as the shortest cache it reads (a `fetch` or `unstable_cache` with a 3 hour `revalidate` makes the page rebuild every 3 hours), and a page picks up the tags of everything it reads, so one `revalidateTag` on a shared tag marks every reader stale.
-- So Learn stock pages are cached for a week, read only `getLearnStock` (one cache entry per stock, tag `learn-stock:SYMBOL`, cleared by the daily Learn job for the stocks it rewrote), and load the chart, newest explainer link and headlines in the browser from `/api/stock-live/[symbol]` (`components/stock-live.tsx`), which the CDN caches for 3 hours. Don't add daily changing data back into those pages.
+- Don't add pages that crawlers can rebuild thousands of times (one per stock) on short caches. /why pages only change when a new explainer is written.
 - Usage lives at Vercel, Team Settings, Usage, and per route under Observability, ISR.
 
 ## SEO
@@ -77,14 +80,6 @@ Homepage title and description target "stocks explained like you're 5" (see `app
 
 ## Known open items
 - Anthropic API credit needs topping up and auto-reload turned on; a failed daily brief emails the owner.
-- Testimonials on the homepage are labelled "From real users" and should be confirmed real.
-
-## Product roadmap
-- `/roadmap` is members only (same auth as the brief: signed link or `mf_session` cookie; anyone else is redirected home) and noindex. Readers reach it from the "What should we build next?" card at the end of every brief and on the dashboard (`components/roadmap-link.tsx`).
-- Data: `roadmap_ideas` and `roadmap_votes` (migration `0009_roadmap.sql`, already applied). Each reader gets 3 votes (`MAX_VOTES` in `db/roadmap.ts`), enforced in SQL. Statuses: `review`, `planned`, `progress`, `shipped` show on the board; reader suggestions arrive as `pending` and stay hidden until the owner sets them to `review` (there is no admin page yet; update the row in Neon).
-- To ship an idea: set `status = 'shipped'` and `shipped_at`. Votes on shipped ideas stop counting toward the reader's 3.
-- PostHog: `roadmap_viewed`, `roadmap_voted`, `roadmap_unvoted`, `roadmap_suggested` (length only, never the text).
-- The page uses the landing page texture (`data-texture="landing"` turns off the dotted grid in `globals.css`).
 
 ## Reader limits (IU students)
 - `lib/plan.ts` decides each reader's allowance from their email: 5 stocks and 5 follow up questions a day by default, 15 and 15 for Indiana University addresses (`iu.edu` and subdomains like `umail.iu.edu`). Use `limitsFor(email)` everywhere; don't hardcode 5.

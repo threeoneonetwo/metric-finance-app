@@ -1,5 +1,5 @@
 // The instant explainer: anyone can search a stock and read, in plain words, what happened to it at the last close and why.
-// It is the homepage hero and sits on every Learn stock page. No signup needed.
+// It is the homepage hero and sits on every /why stock page without explainers yet. No signup needed.
 //
 // Where the facts come from (all free, so it never touches the paid market data allowance the 5 PM brief needs):
 // - Daily closes from Nasdaq's public price history (the paid provider is only a fallback).
