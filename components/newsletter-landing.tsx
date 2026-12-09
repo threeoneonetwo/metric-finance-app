@@ -1,6 +1,6 @@
 "use client";
 
-// The homepage. From top to bottom: a hero with the stock search and the day's biggest moves, the signup form, what is in the brief, our promises, FAQ and a final call to action.
+// The homepage. From top to bottom: a hero with the daily brief signup and the day's biggest moves, the stock search, what is in the brief, our promises, FAQ and a final call to action.
 import { FormEvent, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -190,27 +190,10 @@ export function NewsletterLanding({ movers = [] }: { movers?: Mover[] }) {
 
         <div className={styles.heroInner}>
           <h1 className={styles.fadeUp} style={{ animationDelay: "0ms" }}>Stocks<br className={styles.mobileBreak} /> explained<br />like you&apos;re 5</h1>
-          <p className={styles.heroCopy}>Search any US stock and see what happened at the last close, and why, in words anyone can follow. Free, no signup.</p>
+          <p className={styles.heroCopy}>Pick up to {stocksInWords(limits.stocks)} stocks you own or watch and every trading day at 5 PM ET we post a short brief on what moved and why.</p>
 
-          {/* The search: any stock, explained from its last close. "Add to my daily brief" drops it into the signup picker below. */}
-          <div className={instantStyles.heroSearch}>
-            <InstantExplainer from="home" onFollow={follow} />
-          </div>
-
-        </div>
-
-        {/* Popular stocks with their move at the last close, so it's obvious the site is fresh every trading day. */}
-        <MoversStrip movers={movers} />
-      </section>
-
-      {/* Daily brief signup: pick up to five stocks (or more for IU emails) and get a brief on them every trading day. */}
-      <section id="signup" className={instantStyles.trySection}>
-        <div className={instantStyles.tryHead}>
-          <span>Free daily brief</span>
-          <h2>Stay on top of your portfolio</h2>
-          <p>Pick up to {stocksInWords(limits.stocks)} stocks you own or watch. Every trading day at 5 PM ET we post a short brief on what moved and why, and email you when it&apos;s up.</p>
-        </div>
-        <div className={instantStyles.signupBox}>
+          {/* Daily brief signup: pick up to five stocks (or more for IU emails) and get a brief on them every trading day. */}
+          <div id="signup" className={instantStyles.signupBox}>
             <div className={styles.signup}>
               {submitted ? (
                 <div className={styles.success} aria-live="polite">
@@ -253,6 +236,21 @@ export function NewsletterLanding({ movers = [] }: { movers?: Mover[] }) {
                 </form>
               )}
             </div>
+          </div>
+        </div>
+
+        {/* Popular stocks with their move at the last close, so it's obvious the site is fresh every trading day. */}
+        <MoversStrip movers={movers} />
+      </section>
+
+      {/* The search: any stock, explained from its last close. "Add to my daily brief" drops it into the signup picker above. */}
+      <section id="try" className={instantStyles.trySection}>
+        <div className={instantStyles.tryHead}>
+          <h2>Stay on top of your portfolio</h2>
+          <p>Search any US stock and see what happened at the last close and why, in words anyone can follow.</p>
+        </div>
+        <div className={instantStyles.heroSearch}>
+          <InstantExplainer from="home" onFollow={follow} />
         </div>
       </section>
 
