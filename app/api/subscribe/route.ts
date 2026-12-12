@@ -1,4 +1,4 @@
-import { NextResponse } from "next/server";
+import { after, NextResponse } from "next/server";
 import { limitsFor } from "@/lib/plan";
 import { allResolvable } from "@/lib/stock-lookup";
 import { isRateLimited } from "@/db/rate-limit";
@@ -6,6 +6,7 @@ import { upsertSubscriber } from "@/db/subscribers";
 import { isInternalEmail, trackServer } from "@/lib/analytics-server";
 import { manageUrl } from "@/lib/manage-link";
 import { hasSesConfig, sendReturningEmail, sendVerificationEmail } from "@/lib/newsletter/ses";
+import { sendSignupAlert } from "@/lib/newsletter/owner-alert";
 
 const EMAIL_PATTERN = /^[^\s@<>"']+@[^\s@<>"']+\.[^\s@<>"']+$/;
 const TICKER_PATTERN = /^[A-Z0-9.]{1,10}$/;
@@ -92,6 +93,12 @@ export async function POST(request: Request) {
     });
     if (visitorId) {
       await trackServer({ event: "$identify", distinctId: subscriber.id, anonymousId: visitorId, properties: { internal } });
+    }
+    // Tell the owner about every new person. Only for a row created just now, so someone resubmitting the form
+    // before confirming doesn't send a second alert. Sent after the response so it never slows the signup.
+    const isNew = Date.now() - subscriber.createdAt.getTime() < 2 * 60 * 1000;
+    if (isNew && !internal) {
+      after(() => sendSignupAlert({ email: subscriber.email, tickers, source }));
     }
   }
 
