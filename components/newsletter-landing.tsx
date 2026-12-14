@@ -253,7 +253,7 @@ export function NewsletterLanding({ movers = [] }: { movers?: Mover[] }) {
       </section>
 
       <SectionWave />
-      <section ref={featuresRef} className={`${styles.featuresSection} ${featuresInView ? styles.inView : ""}`}>
+      <section ref={featuresRef} data-reveal-off className={`${styles.featuresSection} ${featuresInView ? styles.inView : ""}`}>
         <div className={styles.sectionInner}>
           <div className={styles.inboxHeading}>
             <span className={styles.inboxEyebrow}><i /> Every trading day at 5 PM ET</span>
@@ -277,7 +277,7 @@ export function NewsletterLanding({ movers = [] }: { movers?: Mover[] }) {
 
       <SectionWave />
       {/* Four plain promises about how the brief is made. */}
-      <section ref={promisesRef} className={`${styles.testimonialsSection} ${promisesInView ? styles.inView : ""}`}>
+      <section ref={promisesRef} data-reveal-off className={`${styles.testimonialsSection} ${promisesInView ? styles.inView : ""}`}>
         <div className={styles.sectionInner}>
           <div className={styles.quoteHead}>
             <span className={styles.inboxEyebrow}><i /> Our promises</span>
@@ -295,7 +295,7 @@ export function NewsletterLanding({ movers = [] }: { movers?: Mover[] }) {
       </section>
 
       <SectionWave />
-      <section id="faq" ref={faqRef} className={`${styles.faqSection} ${faqInView ? styles.inView : ""}`}>
+      <section id="faq" ref={faqRef} data-reveal-off className={`${styles.faqSection} ${faqInView ? styles.inView : ""}`}>
         <div className={styles.faqInner}>
           <div>
             <span className={styles.kicker}>FAQ</span>
@@ -320,7 +320,7 @@ export function NewsletterLanding({ movers = [] }: { movers?: Mover[] }) {
       </section>
 
       <SectionWave />
-      <section ref={ctaRef} className={`${styles.finalCta} ${ctaInView ? styles.inView : ""}`}>
+      <section ref={ctaRef} data-reveal-off className={`${styles.finalCta} ${ctaInView ? styles.inView : ""}`}>
         <div className={styles.ctaPanel}>
           <div className={styles.ctaGlow} aria-hidden="true" />
           <span className={styles.inboxEyebrow}><i /> Ready when you are</span>

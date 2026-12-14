@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { GoogleAnalytics } from "@/components/google-analytics";
 import { VercelAnalytics } from "@/components/vercel-analytics";
+import { ScrollReveal } from "@/components/scroll-reveal";
 import { Bricolage_Grotesque } from "next/font/google";
 import "./globals.css";
 
@@ -58,6 +59,7 @@ export default function RootLayout({
     <html lang="en" className={display.variable}>
       <body className="antialiased">
         {children}
+        <ScrollReveal />
         <GoogleAnalytics />
         <VercelAnalytics />
       </body>
