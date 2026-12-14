@@ -204,15 +204,6 @@
 
 .featuresSection, .faqSection { padding: 96px 40px 104px; }
 .sectionWave { display: block; width: 100%; height: 1px; border: none; background: rgba(111,224,221,.18); margin: 0; }
-.featuresSection, .testimonialsSection, .faqSection, .finalCta {
-  opacity: 0;
-  transform: translateY(32px);
-  transition: opacity .8s cubic-bezier(0.16, 1, 0.3, 1), transform .8s cubic-bezier(0.16, 1, 0.3, 1);
-}
-.featuresSection.inView, .testimonialsSection.inView, .faqSection.inView, .finalCta.inView {
-  opacity: 1;
-  transform: translateY(0);
-}
 .sectionInner { max-width: 1080px; margin: 0 auto; }
 
 .testimonialsSection { padding: 96px 40px 104px; }
@@ -224,8 +215,6 @@
 .faqInner .faqs { width: 100%; }
 .faqs { border-top: 1px solid rgba(255,255,255,.11); }
 .faqs > div { border-bottom: 1px solid rgba(255,255,255,.11); }
-.faqRow { opacity: 0; transform: translateY(18px); transition: opacity .55s cubic-bezier(0.16, 1, 0.3, 1), transform .55s cubic-bezier(0.16, 1, 0.3, 1); }
-.faqSection.inView .faqRow { opacity: 1; transform: translateY(0); }
 .faqs button { display: flex; align-items: center; justify-content: space-between; gap: 24px; width: 100%; padding: 22px 2px; border: 0; background: none; color: #ebecee; cursor: pointer; font-size: 16.5px; text-align: left; transition: color 150ms ease; }
 .faqs button:hover { color: #fff; }
 .faqs button span { color: #697798; font-size: 22px; font-weight: 300; display: inline-block; transition: transform 220ms cubic-bezier(0.16, 1, 0.3, 1), color 150ms ease; }
@@ -437,10 +426,7 @@
 .inboxRow {
   display: grid; grid-template-columns: 34px minmax(0, 1fr) 96px; align-items: center; column-gap: 20px;
   padding: 28px 0; border-top: 1px solid var(--border);
-  opacity: 0; transform: translateY(22px);
-  transition: opacity .6s cubic-bezier(0.16, 1, 0.3, 1), transform .6s cubic-bezier(0.16, 1, 0.3, 1);
 }
-.featuresSection.inView .inboxRow { opacity: 1; transform: translateY(0); }
 .inboxNumber { align-self: start; padding-top: 6px; color: #7aa2ff; font-family: ui-monospace, Menlo, monospace; font-size: 13px; font-weight: 700; }
 .inboxText h3 { margin: 0 0 8px; color: #fff; font-size: 26px; font-weight: 800; letter-spacing: -.03em; line-height: 1.15; }
 .inboxText p { margin: 0; color: #8a94ab; font-size: 16px; line-height: 1.55; }
@@ -458,7 +444,6 @@
   .inboxText p { font-size: 14px; line-height: 1.5; }
   .inboxGlyph { width: 76px; height: 54px; border-radius: 9px; }
 }
-@media (prefers-reduced-motion: reduce) { .inboxRow { opacity: 1; transform: none; transition: none; } }
 /* Tablets show the site in a phone width column, so keep titles on one line there too */
 @media (min-width: 761px) and (max-width: 1023px) {
   .inboxText h3 { font-size: 20px; white-space: nowrap; }
@@ -579,11 +564,7 @@
 .promises p { margin: 0; color: #a9b6d3; font-size: 15.5px; line-height: 1.6; }
 @media (max-width: 640px) { .promises { grid-template-columns: 1fr; } }
 
-/* Content shows straight away. Sections used to start invisible and fade in on scroll, which left empty space for fast scrollers;
-   now they are always visible and only drift up a little. */
-.featuresSection, .testimonialsSection, .faqSection, .finalCta, .inboxRow, .faqRow { opacity: 1; }
-.featuresSection, .testimonialsSection, .faqSection, .finalCta { transform: translateY(10px); transition-duration: .4s; }
-.inboxRow, .faqRow { transform: none; }
+/* Section motion on scroll comes from the site wide scroll motion (components/scroll-reveal.tsx), not from rules here. */
 
 /* Dashboard: two columns on wide screens (latest brief, your stocks and the watchlist editor; then past briefs and account links). */
 .manageInner.dashboard { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 48px; max-width: 1140px; align-items: start; }
