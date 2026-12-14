@@ -1,7 +1,7 @@
 "use client";
 
 // The homepage. From top to bottom: a hero with the daily brief signup and the day's biggest moves, the stock search, what is in the brief, our promises, FAQ and a final call to action.
-import { FormEvent, useEffect, useRef, useState } from "react";
+import { FormEvent, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowRight, Check } from "lucide-react";
@@ -34,23 +34,6 @@ const PROMISES = [
 ] as const;
 
 
-function useReveal<T extends HTMLElement>() {
-  const ref = useRef<T | null>(null);
-  const [inView, setInView] = useState(false);
-
-  useEffect(() => {
-    const node = ref.current;
-    if (!node) return;
-    const observer = new IntersectionObserver(
-      ([entry]) => setInView(entry.isIntersecting),
-      { threshold: 0.15, rootMargin: "0px 0px -10% 0px" },
-    );
-    observer.observe(node);
-    return () => observer.disconnect();
-  }, []);
-
-  return [ref, inView] as const;
-}
 
 // Small chart style thumbnails that hint at what each part of the brief shows.
 function FeatureGlyph({ kind }: { kind: number }) {
@@ -105,10 +88,6 @@ export function NewsletterLanding({ movers = [] }: { movers?: Mover[] }) {
   const [submitted, setSubmitted] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [openFaq, setOpenFaq] = useState(0);
-  const [featuresRef, featuresInView] = useReveal<HTMLElement>();
-  const [promisesRef, promisesInView] = useReveal<HTMLElement>();
-  const [faqRef, faqInView] = useReveal<HTMLElement>();
-  const [ctaRef, ctaInView] = useReveal<HTMLElement>();
 
   const emailValid = /^\S+@\S+\.\S+$/.test(email.trim());
   const limits = limitsFor(email);
@@ -253,7 +232,7 @@ export function NewsletterLanding({ movers = [] }: { movers?: Mover[] }) {
       </section>
 
       <SectionWave />
-      <section ref={featuresRef} data-reveal-off className={`${styles.featuresSection} ${featuresInView ? styles.inView : ""}`}>
+      <section className={styles.featuresSection}>
         <div className={styles.sectionInner}>
           <div className={styles.inboxHeading}>
             <span className={styles.inboxEyebrow}><i /> Every trading day at 5 PM ET</span>
@@ -262,7 +241,7 @@ export function NewsletterLanding({ movers = [] }: { movers?: Mover[] }) {
           </div>
           <div className={styles.inboxList}>
             {FEATURES.map(([number, title, copy], index) => (
-              <article className={styles.inboxRow} key={number} style={{ transitionDelay: featuresInView ? `${120 + index * 90}ms` : "0ms" }}>
+              <article className={styles.inboxRow} key={number}>
                 <span className={styles.inboxNumber}>{number}</span>
                 <div className={styles.inboxText}>
                   <h3>{title}</h3>
@@ -277,7 +256,7 @@ export function NewsletterLanding({ movers = [] }: { movers?: Mover[] }) {
 
       <SectionWave />
       {/* Four plain promises about how the brief is made. */}
-      <section ref={promisesRef} data-reveal-off className={`${styles.testimonialsSection} ${promisesInView ? styles.inView : ""}`}>
+      <section className={styles.testimonialsSection}>
         <div className={styles.sectionInner}>
           <div className={styles.quoteHead}>
             <span className={styles.inboxEyebrow}><i /> Our promises</span>
@@ -295,7 +274,7 @@ export function NewsletterLanding({ movers = [] }: { movers?: Mover[] }) {
       </section>
 
       <SectionWave />
-      <section id="faq" ref={faqRef} data-reveal-off className={`${styles.faqSection} ${faqInView ? styles.inView : ""}`}>
+      <section id="faq" className={styles.faqSection}>
         <div className={styles.faqInner}>
           <div>
             <span className={styles.kicker}>FAQ</span>
@@ -305,7 +284,7 @@ export function NewsletterLanding({ movers = [] }: { movers?: Mover[] }) {
             {FAQS.map((item, index) => {
               const open = openFaq === index;
               return (
-                <div key={item.question} className={styles.faqRow} style={{ transitionDelay: faqInView ? `${120 + index * 70}ms` : "0ms" }}>
+                <div key={item.question} className={styles.faqRow}>
                   <button type="button" onClick={() => setOpenFaq(open ? -1 : index)} aria-expanded={open}>
                     {item.question}<span className={open ? styles.faqIconOpen : ""}>+</span>
                   </button>
@@ -320,7 +299,7 @@ export function NewsletterLanding({ movers = [] }: { movers?: Mover[] }) {
       </section>
 
       <SectionWave />
-      <section ref={ctaRef} data-reveal-off className={`${styles.finalCta} ${ctaInView ? styles.inView : ""}`}>
+      <section className={styles.finalCta}>
         <div className={styles.ctaPanel}>
           <div className={styles.ctaGlow} aria-hidden="true" />
           <span className={styles.inboxEyebrow}><i /> Ready when you are</span>
