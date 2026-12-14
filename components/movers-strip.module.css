@@ -1,5 +1,5 @@
 /* The homepage "biggest moves at the last close" row. */
-.wrap { max-width: 980px; margin: 56px auto 0; text-align: left; }
+.wrap { max-width: 980px; margin: 56px auto 0; text-align: left; container-type: inline-size; }
 .head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
 .head h2 { margin: 0; color: #fff; font-size: 18px; font-weight: 800; letter-spacing: -.01em; }
 .head span { color: #9aa8c8; font-size: 13.5px; }
@@ -14,15 +14,18 @@
 .name { overflow: hidden; color: #9aa8c8; font-size: 12.5px; text-overflow: ellipsis; white-space: nowrap; }
 .why { margin-top: 2px; color: #b3c9ff; font-size: 12.5px; font-weight: 700; }
 
-@media (max-width: 900px) {
+/* Columns follow the space the row actually has, not the screen: on tablets the homepage sits in a narrow column, and six
+   columns there squeezed each card to about 50px (December 2026). */
+@container (max-width: 760px) {
   .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
-@media (max-width: 520px) {
-  .wrap { margin-top: 40px; }
-  .grid { display: flex; overflow-x: auto; gap: 10px; margin: 0 -16px; padding: 0 16px 6px; scroll-snap-type: x mandatory; scrollbar-width: none; }
+@container (max-width: 520px) {
+  .head { flex-direction: column; gap: 2px; }
+  .grid { display: flex; overflow-x: auto; gap: 10px; padding-bottom: 6px; scroll-snap-type: x mandatory; scrollbar-width: none; }
   .grid::-webkit-scrollbar { display: none; }
   .grid li { flex: 0 0 42%; scroll-snap-align: start; }
 }
 @media (max-width: 520px) {
-  .head { flex-direction: column; gap: 2px; }
+  .wrap { margin-top: 40px; }
+  .grid { margin: 0 -16px; padding: 0 16px 6px; }
 }

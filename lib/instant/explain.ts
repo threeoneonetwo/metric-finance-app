@@ -14,6 +14,7 @@ import profiles from "@/data/stock-profiles.json";
 import { hitRateLimit } from "@/db/rate-limit";
 import { saveWhyPage } from "@/db/why";
 import { resolveStock } from "@/lib/stock-lookup";
+import { todaysClose } from "@/lib/nasdaq-close";
 
 const ANTHROPIC_URL = "https://api.anthropic.com/v1/messages";
 const MODEL = process.env.INSTANT_MODEL ?? process.env.CLAUDE_MODEL ?? "claude-haiku-4-5";
@@ -108,9 +109,8 @@ async function lastSession(symbol: string, assetclass: "stocks" | "etf"): Promis
       const [month, day, year] = String(row.date ?? "").split("/");
       return { date: `${year}-${month}-${day}`, close: toNumber(row.close), high: toNumber(row.high), low: toNumber(row.low), volume: toNumber(row.volume) };
     });
-    // Nasdaq's price history only adds the day's row hours after the close (still missing at 5:40 PM ET on Dec 14 2026),
-    // so the 5 PM job kept explaining the session before. After the close, today's 4 PM closing price comes from the
-    // live quote instead, but only when that quote says it closed today.
+    // Nasdaq's history adds the day's row hours after the close, so the 5 PM job kept explaining the session before.
+    // After the close, today's 4 PM price comes from the live quote (lib/nasdaq-close.ts).
     const today = newYorkNow();
     if (today.afterClose && rows.length > 0 && rows[0].date < today.date) {
       const closed = await todaysClose(symbol, assetclass, today.date);
@@ -133,27 +133,6 @@ async function lastSession(symbol: string, assetclass: "stocks" | "etf"): Promis
   } catch {
     return null;
   }
-}
-
-// Today's regular session closing price from Nasdaq's live quote, or null when the quote is not today's close. After the
-// close the 4 PM price sits in the quote marked "Closed at <date>" (the other one is the after hours trade).
-async function todaysClose(symbol: string, assetclass: "stocks" | "etf", date: string): Promise<number | null> {
-  try {
-    const response = await fetch(`https://api.nasdaq.com/api/quote/${encodeURIComponent(symbol)}/info?assetclass=${assetclass}`, {
-      cache: "no-store",
-      headers: { Accept: "application/json", "User-Agent": "Mozilla/5.0" },
-      signal: AbortSignal.timeout(8000),
-    });
-    const info = (await response.json()) as { data?: Record<string, { lastSalePrice?: string; lastTradeTimestamp?: string } | null> };
-    for (const quote of [info.data?.secondaryData, info.data?.primaryData]) {
-      const stamp = /closed at\s+([A-Za-z]{3}\s+\d{1,2},\s+\d{4})/i.exec(String(quote?.lastTradeTimestamp ?? ""))?.[1];
-      const parsed = stamp ? new Date(`${stamp} 12:00 UTC`) : null;
-      if (parsed && !Number.isNaN(parsed.getTime()) && parsed.toISOString().slice(0, 10) === date) return toNumber(quote?.lastSalePrice);
-    }
-  } catch {
-    // Fall back to the history alone.
-  }
-  return null;
 }
 
 // Recent headlines with their publish time, from Google News (free).

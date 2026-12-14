@@ -1,6 +1,7 @@
 // Daily closing prices from Nasdaq's free price history (no key, no limit), used for the price charts and the homepage
 // "biggest moves" strip. Each stock's history is cached for a few hours, so pages and crawlers don't refetch it.
 import { unstable_cache } from "next/cache";
+import { newYorkAfterClose, todaysClose } from "@/lib/nasdaq-close";
 
 /** One trading day's close. */
 export type DailyClose = { date: string; close: number };
@@ -72,11 +73,30 @@ export async function loadPriceHistory(symbol: string, days = 30): Promise<Daily
   }
 }
 
+// Today's close for one stock, cached for half an hour so the homepage asks Nasdaq at most twice an hour per stock.
+const cachedTodaysClose = unstable_cache(
+  async (symbol: string, date: string) => (await todaysClose(symbol, "stocks", date)) ?? (await todaysClose(symbol, "etf", date)),
+  ["todays-close-v1"],
+  { revalidate: 30 * 60 },
+);
+
+/**
+ * The history with today's close added when the session is over but Nasdaq's history doesn't have the day yet (it adds
+ * it hours after the close), so "the last close" right after 4 PM ET is today rather than the day before.
+ */
+async function withTodaysClose(symbol: string, history: DailyClose[]): Promise<DailyClose[]> {
+  const now = newYorkAfterClose();
+  const last = history.at(-1);
+  if (!now.afterClose || !last || last.date >= now.date) return history;
+  const close = await cachedTodaysClose(symbol.toUpperCase(), now.date).catch(() => null);
+  return close === null ? history : [...history.slice(1), { date: now.date, close }];
+}
+
 /** How each stock did on its last finished trading day, biggest moves first. Stocks without data are left out. */
 export async function getLastMoves(symbols: string[]) {
   const rows = await Promise.all(
     symbols.map(async (symbol) => {
-      const history = await getPriceHistory(symbol, 30);
+      const history = await withTodaysClose(symbol, await getPriceHistory(symbol, 30));
       const [before, last] = history.slice(-2);
       if (!before || !last) return null;
       return { symbol, date: last.date, close: last.close, changePercent: ((last.close - before.close) / before.close) * 100, history };
