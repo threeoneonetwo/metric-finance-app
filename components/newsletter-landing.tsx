@@ -209,7 +209,7 @@ export function NewsletterLanding({ movers = [] }: { movers?: Mover[] }) {
                     </button>
                   </div>
                   <p className={error ? styles.error : styles.note}>{error || "Free. One short email each trading day after the close. Unsubscribe in one click."}</p>
-                  <Link href="/brief" className={styles.sampleLink}>Read a sample brief <ArrowRight size={15} /></Link>
+                  <Link href="/brief" className={styles.sampleLink}>Read a sample brief <ArrowRight size={14} /></Link>
                 </form>
               )}
             </div>

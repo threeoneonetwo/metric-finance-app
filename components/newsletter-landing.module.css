@@ -324,11 +324,11 @@
 .legal a:hover { color: #fff; }
 .legalNotice { margin: 0 0 28px; padding: 18px 20px; border: 1px solid #232f4d; background: #0a0e18; }
 .legalNotice p { margin: 0; color: #ebecee; }
-.signup .sampleLink { display: flex; width: 100%; align-items: center; justify-content: center; gap: 10px; margin-top: 18px; padding: 0 30px; height: 56px; border: 1px solid #2b3a66; background: transparent; color: #b3c9ff; font-size: 12.5px; font-weight: 700; letter-spacing: .15em; text-transform: uppercase; transition: transform 150ms cubic-bezier(0.16, 1, 0.3, 1), background-color 150ms ease, border-color 150ms ease, color 150ms ease; }
+/* A quiet text link, so "Get my brief" stays the one clear action (the owner asked for this in December 2026). */
+.signup .sampleLink { display: inline-flex; align-items: center; gap: 6px; margin-top: 10px; padding: 4px 0; color: #9fb3e8; font-size: 14px; font-weight: 600; text-decoration: underline; text-decoration-color: rgba(159, 179, 232, .35); text-underline-offset: 4px; transition: color 150ms ease, text-decoration-color 150ms ease; }
 .signup .sampleLink svg { transition: transform 150ms cubic-bezier(0.16, 1, 0.3, 1); }
-.signup .sampleLink:hover { transform: translateY(-2px); border-color: #8fa8fa; background: rgba(143, 168, 250, .08); color: #fff; }
+.signup .sampleLink:hover { color: #fff; text-decoration-color: #fff; }
 .signup .sampleLink:hover svg { transform: translateX(3px); }
-.signup .sampleLink:active { transform: translateY(0); }
 
 .manageInner .manageBack { display: inline-flex; align-items: center; justify-content: center; height: 52px; margin-top: 36px; padding: 0 30px; border: 1px solid #2b3a66; color: #b3c9ff; font-size: 12.5px; font-weight: 700; letter-spacing: .15em; text-transform: uppercase; transition: transform 150ms cubic-bezier(0.16, 1, 0.3, 1), border-color 150ms ease, background-color 150ms ease, color 150ms ease; }
 .manageInner .manageBack:hover { transform: translateY(-2px); border-color: #8fa8fa; background: rgba(143, 168, 250, .08); color: #fff; }
@@ -347,7 +347,7 @@
 .stats { gap: 12px; border: 0; background: none; }
 .stats > div { border: 1px solid var(--border); border-radius: 16px; }
 .legalNotice { border-radius: 14px; }
-.signup .sampleLink, .manageInner .manageBack { border-radius: 14px; }
+.manageInner .manageBack { border-radius: 14px; }
 .todaysBriefCard, .briefingLatestCard { border-radius: 16px; }
 .briefingSearch { border-radius: 12px; }
 .briefingList { overflow: hidden; border-radius: 16px; }
@@ -394,7 +394,7 @@
   .legal h2 { white-space: nowrap; font-size: min(22px, calc((100vw - 40px) / 19)); }
   .stats strong { font-size: min(12.5px, calc((100vw - 88px) / 24)); }
   .stats span { font-size: min(7px, calc((100vw - 88px) / 38)); letter-spacing: .04em; }
-  .emailRow button, .sampleLink { font-size: min(12.5px, calc((100vw - 40px) / 22)); letter-spacing: .1em; padding-left: 12px; padding-right: 12px; }
+  .emailRow button { font-size: min(12.5px, calc((100vw - 40px) / 22)); letter-spacing: .1em; padding-left: 12px; padding-right: 12px; }
   /* Both signup step labels match: 12px, tighter spacing so each still fits on one line. */
   .stepRow, .emailStep { font-size: 12px; letter-spacing: .08em; white-space: nowrap; }
   .kicker { font-size: 12px; letter-spacing: .14em; }
