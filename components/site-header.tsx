@@ -1,7 +1,8 @@
 import Image from "next/image";
 import Link from "next/link";
-import { Menu, X } from "lucide-react";
 import { MetricWordmark } from "./metric-wordmark";
+import { HeaderSearch } from "./motion/header-search";
+import { MobileMenu } from "./motion/mobile-menu";
 
 type SiteHeaderProps = {
   fixed?: boolean;
@@ -27,6 +28,7 @@ export function SiteHeader({ fixed = false, faqHref = "/#faq", signIn = false }:
         <MetricWordmark className="hidden text-3xl font-bold leading-none tracking-[-0.04em] text-white lg:inline" />
       </Link>
       <div className="flex items-center gap-2 lg:gap-3">
+      <HeaderSearch />
       <nav className="hidden min-w-0 items-center gap-6 lg:flex" style={{ fontFamily: "Arial, sans-serif" }} aria-label="Main navigation">
         <Link href={faqHref} className="px-1 py-2 text-base font-medium text-[#a9b4cc] transition-colors hover:text-white">
           FAQ
@@ -49,26 +51,7 @@ export function SiteHeader({ fixed = false, faqHref = "/#faq", signIn = false }:
           Sign in
         </Link>
       )}
-      <details className="group relative lg:hidden">
-        <summary
-          aria-label="Open navigation menu"
-          className="flex h-9 w-9 cursor-pointer list-none items-center justify-center rounded-lg border border-[#24304d] bg-[#182238] text-[#f4f5f7] transition hover:bg-[#24304d] [&::-webkit-details-marker]:hidden"
-        >
-          <Menu className="group-open:hidden" size={18} strokeWidth={2.25} />
-          <X className="hidden group-open:block" size={18} strokeWidth={2.25} />
-        </summary>
-        <nav
-          aria-label="Mobile navigation"
-          className="absolute right-0 top-11 w-52 overflow-hidden rounded-2xl border border-[#24304d] bg-[#0f1526] p-2 shadow-2xl shadow-black/60"
-        >
-          <Link
-            href={faqHref}
-            className="block rounded-xl px-4 py-3.5 text-base font-semibold text-white transition hover:bg-[#182238]"
-          >
-            FAQ
-          </Link>
-        </nav>
-      </details>
+      <MobileMenu faqHref={faqHref} />
       </div>
       </div>
     </header>

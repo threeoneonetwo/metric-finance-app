@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { StatusLink, StatusPage, StatusSubmit } from "@/components/status-page";
+import { StatusHoldSubmit, StatusLink, StatusPage } from "@/components/status-page";
 
 export const metadata: Metadata = {
   title: "Unsubscribe | Metric Finance",
@@ -21,7 +21,7 @@ export default async function UnsubscribedPage({ searchParams }: UnsubscribedPag
           <>
             <form method="post" action="/api/unsubscribe">
               <input type="hidden" name="token" value={token} />
-              <StatusSubmit>Yes, unsubscribe me</StatusSubmit>
+              <StatusHoldSubmit>Yes, unsubscribe me</StatusHoldSubmit>
             </form>
             <StatusLink href="/" secondary>Keep my brief</StatusLink>
           </>

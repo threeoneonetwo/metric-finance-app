@@ -1,0 +1,94 @@
+/* Small interaction details used across the site. Every one is switched off or made instant for reduced motion. */
+
+/* Toggle squash: an icon squashes and springs back as it changes state. Two names so each toggle restarts it. */
+@keyframes squashA { 0% { scale: 1; } 28% { scale: 1.32 .68; } 58% { scale: .9 1.12; } 80% { scale: 1.04 .97; } 100% { scale: 1; } }
+@keyframes squashB { 0% { scale: 1; } 28% { scale: 1.32 .68; } 58% { scale: .9 1.12; } 80% { scale: 1.04 .97; } 100% { scale: 1; } }
+.squash { display: inline-flex; animation: squashA 440ms cubic-bezier(.3, .7, .4, 1); }
+.squashA { animation: squashA 440ms cubic-bezier(.3, .7, .4, 1); }
+.squashB { animation: squashB 440ms cubic-bezier(.3, .7, .4, 1); }
+
+/* A quick squeeze while a button is held down. */
+.press:active:not(:disabled) { scale: .96; }
+
+/* Button to progress. */
+.progress { position: relative; overflow: hidden; isolation: isolate; }
+.progress:active:not(:disabled) { scale: .97; }
+.progressFill { position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, rgba(143, 176, 255, .22), rgba(143, 176, 255, .5)); transform: scaleX(0); transform-origin: left center; transition: transform 250ms ease; pointer-events: none; }
+.progressLayer { display: inline-flex; align-items: center; justify-content: center; gap: 8px; transition: opacity 220ms ease, transform 320ms cubic-bezier(.2, .9, .3, 1); }
+.progressLayer[data-layer="busy"], .progressLayer[data-layer="done"] { position: absolute; inset: 0; opacity: 0; transform: translateY(70%); }
+.progress[data-state="busy"], .progress[data-state="done"] { background: #121a2e !important; color: #dfe6ff !important; box-shadow: none !important; opacity: 1 !important; }
+.progress[data-state="busy"] { cursor: progress !important; }
+.progress[data-state="busy"] .progressFill { transform: scaleX(.92); transition: transform 7s cubic-bezier(.08, .7, .2, 1); }
+.progress[data-state="done"] .progressFill { transform: scaleX(1); background: linear-gradient(90deg, rgba(63, 214, 143, .25), rgba(63, 214, 143, .4)); transition: transform 280ms ease-out, background 280ms ease; }
+.progress[data-state="done"] { color: #c9f7df !important; cursor: default !important; }
+.progress:not([data-state="idle"]) .progressLayer[data-layer="idle"] { opacity: 0; transform: translateY(-70%); }
+.progress[data-state="busy"] .progressLayer[data-layer="busy"],
+.progress[data-state="done"] .progressLayer[data-layer="done"] { opacity: 1; transform: none; }
+.progress[data-state="done"] .progressLayer[data-layer="done"] { transform: none; }
+.progressCheck { animation: none; }
+.progress[data-state="done"] .progressCheck { animation: checkPop 420ms cubic-bezier(.3, 1.6, .5, 1) both; }
+@keyframes checkPop { from { scale: 0; rotate: -30deg; } to { scale: 1; rotate: 0deg; } }
+
+/* Hold to confirm. */
+.hold { position: relative; overflow: hidden; isolation: isolate; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; touch-action: manipulation; transition-property: transform, background-color, scale !important; }
+.hold[data-holding="true"] { scale: .97; }
+.holdFill { position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, #ffc9c9, #ff9a9a); transform: scaleX(0); transform-origin: left center; transition: transform 320ms cubic-bezier(.3, .7, .4, 1); pointer-events: none; }
+.hold[data-holding="true"] .holdFill { transform: scaleX(1); transition: transform var(--hold-ms, 1100ms) linear; }
+.holdLabel { display: inline-flex; flex-direction: column; align-items: center; gap: 3px; line-height: 1.1; }
+.holdLabel small { color: #4b556e; font-size: 12px; font-weight: 600; letter-spacing: .02em; text-transform: none; }
+
+/* Tap pill glide. */
+.glide { position: relative; }
+.glide > button { position: relative; z-index: 1; }
+.glide > button:hover:not(:disabled) { border-color: transparent !important; background: transparent !important; transform: none !important; }
+.glidePill { position: absolute; top: 0; left: 0; z-index: 0; border: 1px solid #8fa8fa; border-radius: 999px; background: rgba(143, 168, 250, .16); opacity: 0; pointer-events: none; transition: transform 420ms cubic-bezier(.3, 1.25, .45, 1), width 420ms cubic-bezier(.3, 1.25, .45, 1), opacity 200ms ease; }
+.glidePill[data-on="true"] { opacity: 1; }
+
+/* Origin aware menu. */
+.menuPanel { opacity: 0; visibility: hidden; transform: scale(.55); filter: blur(2px); transition: transform 220ms cubic-bezier(.4, 0, .6, 1), opacity 180ms ease, filter 180ms ease, visibility 0s linear 220ms; }
+.menuPanel[data-open="true"] { opacity: 1; visibility: visible; transform: none; filter: none; transition: transform 380ms cubic-bezier(.2, 1.15, .35, 1), opacity 160ms ease, filter 200ms ease, visibility 0s; }
+
+/* Search expand. */
+.hsearch { position: relative; flex: none; width: 36px; height: 36px; font-family: Arial, sans-serif; }
+.hsearchBox { position: absolute; top: 0; right: 0; z-index: 3; display: flex; align-items: center; width: 36px; height: 36px; overflow: hidden; border: 1px solid #24304d; border-radius: 8px; background: #182238; transition: width 420ms cubic-bezier(.2, .95, .25, 1), height 300ms ease, top 300ms ease, border-color 200ms ease, background-color 200ms ease, box-shadow 200ms ease, border-radius 300ms ease; }
+.hsearch[data-open="true"] .hsearchBox { top: -2px; height: 40px; width: var(--hs-open-w, 300px); border-color: #3b4f86; border-radius: 12px; background: #0b1120; box-shadow: 0 0 0 4px rgba(143, 168, 250, .12), 0 18px 40px rgba(0, 0, 0, .45); }
+.hsearchIcon { display: flex; flex: none; align-items: center; justify-content: center; width: 34px; height: 100%; border: 0; background: transparent; color: #f4f5f7; cursor: pointer; }
+.hsearch:not([data-open="true"]) .hsearchBox:hover { background: #24304d; }
+.hsearchBox input { flex: 1; min-width: 0; height: 100%; padding: 0 4px 0 2px; border: 0; outline: 0; background: transparent; color: #fff; font: inherit; font-size: 16px; opacity: 0; transition: opacity 160ms ease; }
+.hsearch[data-open="true"] .hsearchBox input { opacity: 1; transition: opacity 220ms ease 140ms; }
+.hsearchBox input::placeholder { color: #8b98b8; }
+.hsearchClear { display: flex; flex: none; align-items: center; justify-content: center; width: 32px; height: 32px; border: 0; background: transparent; color: #8b98b8; cursor: pointer; }
+.hsearchClear:hover { color: #fff; }
+.hsearchResults { position: absolute; top: 44px; right: 0; z-index: 3; width: var(--hs-open-w, 300px); margin: 0; padding: 6px; overflow: hidden; border: 1px solid #24304d; border-radius: 14px; background: #0f1526; box-shadow: 0 24px 50px rgba(0, 0, 0, .55); list-style: none; animation: dropIn 220ms cubic-bezier(.2, .9, .3, 1); transform-origin: top right; }
+.hsearchResults button { display: flex; align-items: baseline; gap: 10px; width: 100%; padding: 10px 12px; border: 0; border-radius: 10px; background: transparent; color: #fff; cursor: pointer; font: inherit; text-align: left; }
+.hsearchResults button[data-active="true"] { background: #182238; }
+.hsearchResults strong { flex: none; font-family: ui-monospace, Menlo, monospace; font-size: 14px; }
+.hsearchResults span { overflow: hidden; color: #9aa8c8; font-size: 13.5px; text-overflow: ellipsis; white-space: nowrap; }
+@keyframes dropIn { from { opacity: 0; transform: translateY(-6px) scale(.97); } }
+
+/* Liquid heart. */
+.helpful { display: flex; justify-content: center; margin: 14px 0 4px; }
+.heart { display: inline-flex; align-items: center; gap: 10px; padding: 8px 18px 8px 12px; border: 1px solid #22305a; border-radius: 999px; background: rgba(143, 168, 250, .05); color: #c4d2ff; cursor: pointer; font: inherit; font-size: 14px; font-weight: 600; transition: border-color 200ms ease, background-color 200ms ease, color 200ms ease, scale 120ms ease; }
+.heart:hover { border-color: #3b4f86; background: rgba(143, 168, 250, .09); }
+.heart:active { scale: .96; }
+.heart[data-liked="true"] { border-color: rgba(255, 107, 129, .45); background: rgba(255, 107, 129, .08); color: #ffc7d0; }
+.heart svg { flex: none; overflow: visible; }
+.heart[data-liked="true"][data-touched="true"] svg { animation: heartPop 520ms cubic-bezier(.3, 1.5, .5, 1); }
+@keyframes heartPop { 0% { scale: 1; } 30% { scale: .78; } 65% { scale: 1.18; } 100% { scale: 1; } }
+.heartLine { fill: none; stroke: #9fb3e8; stroke-width: 1.6; stroke-linejoin: round; transition: stroke 300ms ease; }
+.heart[data-liked="true"] .heartLine { stroke: #ff6b81; }
+.liquid { transform: translateY(19px); transition: transform 520ms cubic-bezier(.5, 0, .7, .4); }
+.heart[data-liked="true"] .liquid { transform: translateY(-4px); transition: transform 1100ms cubic-bezier(.25, 1.15, .4, 1); }
+.waveBack { fill: #ff9aab; opacity: .65; animation: drift 2.6s linear infinite; animation-play-state: paused; }
+.waveFront { fill: #ff6b81; animation: driftBack 1.7s linear infinite; animation-play-state: paused; }
+.heart[data-liked="true"] .waveBack, .heart[data-liked="true"] .waveFront, .heart:hover .waveBack, .heart:hover .waveFront { animation-play-state: running; }
+@keyframes drift { to { transform: translateX(24px); } }
+@keyframes driftBack { to { transform: translateX(-24px); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .squash, .squashA, .squashB, .progressCheck, .heart svg, .hsearchResults, .waveBack, .waveFront { animation: none !important; }
+  .press:active:not(:disabled), .progress:active:not(:disabled), .hold[data-holding="true"], .heart:active { scale: none; }
+  .menuPanel, .menuPanel[data-open="true"], .hsearchBox, .glidePill, .liquid, .heart[data-liked="true"] .liquid, .progressLayer { transition-duration: 0s !important; transition-delay: 0s !important; }
+  .menuPanel { transform: none; filter: none; }
+  .hold[data-holding="true"] .holdFill { transition-duration: 600ms; }
+}
