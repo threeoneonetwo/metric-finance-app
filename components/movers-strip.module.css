@@ -4,6 +4,8 @@
 .head h2 { margin: 0; color: #fff; font-size: 18px; font-weight: 800; letter-spacing: -.01em; }
 .head span { color: #9aa8c8; font-size: 13.5px; }
 .grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; margin: 0; padding: 0; list-style: none; }
+/* Velocity tilt: TiltRow sets --tilt-x (sideways scroll) and --tilt-y (page scroll) while the row moves. */
+.grid li { transform: skew(var(--tilt-x, 0deg), var(--tilt-y, 0deg)); transform-origin: 50% 100%; }
 .card { display: flex; flex-direction: column; gap: 6px; height: 100%; padding: 14px 14px 12px; border: 1px solid #1d2740; border-radius: 16px; background: #090e1a; color: #fff; text-decoration: none; transition: border-color 150ms ease, transform 150ms ease, background-color 150ms ease; }
 .card:hover { border-color: #3b4f86; background: #0c1324; transform: translateY(-2px); }
 .top { display: flex; align-items: center; gap: 8px; }

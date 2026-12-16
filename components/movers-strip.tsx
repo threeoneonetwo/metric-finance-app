@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { Sparkline } from "./price-chart";
 import { StockLogo } from "./stock-logo";
+import { TiltRow } from "./motion/tilt-row";
 import styles from "./movers-strip.module.css";
 
 export type Mover = { symbol: string; name: string; changePercent: number; date: string; closes: number[]; href: string; explained: boolean };
@@ -17,7 +18,7 @@ export function MoversStrip({ movers }: { movers: Mover[] }) {
         <h2 id="movers-title">Biggest moves at the last close</h2>
         <span>{dayLabel(movers[0].date)}</span>
       </div>
-      <ul className={styles.grid}>
+      <TiltRow className={styles.grid}>
         {movers.map((mover) => {
           const up = mover.changePercent >= 0;
           return (
@@ -35,7 +36,7 @@ export function MoversStrip({ movers }: { movers: Mover[] }) {
             </li>
           );
         })}
-      </ul>
+      </TiltRow>
     </section>
   );
 }

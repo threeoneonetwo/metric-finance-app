@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { AlertTriangle, Check, Mail } from "lucide-react";
 import { SiteFooter } from "./site-footer";
 import { SiteHeader } from "./site-header";
+import { HoldToConfirm } from "./motion/hold-to-confirm";
 import styles from "./status-page.module.css";
 
 const ICONS = { success: Check, info: Mail, error: AlertTriangle } as const;
@@ -53,4 +54,9 @@ export function StatusSubmit({ children }: { children: ReactNode }) {
       {children}
     </button>
   );
+}
+
+// For actions that are hard to undo: has to be pressed and held (see HoldToConfirm).
+export function StatusHoldSubmit({ children }: { children: ReactNode }) {
+  return <HoldToConfirm className={styles.primary}>{children}</HoldToConfirm>;
 }

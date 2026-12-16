@@ -8,6 +8,11 @@ import { FormEvent, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowRight, Search, Sparkles } from "lucide-react";
 import { WhyCard } from "./why-card";
+import { PillGlide } from "./motion/pill-glide";
+import { ProgressButton } from "./motion/progress-button";
+import { HelpfulHeart } from "./motion/helpful-heart";
+import { useMagnetic } from "./motion/magnetic";
+import motion from "./motion/motion.module.css";
 import styles from "./instant-explainer.module.css";
 import { getPostHogVisitorId, trackPostHogEvent } from "@/lib/posthog";
 import type { InstantExplainer } from "@/lib/instant/explain";
@@ -42,7 +47,10 @@ export function InstantExplainer({ from, symbol: fixedSymbol, name: fixedName, o
   const [email, setEmail] = useState("");
   const [signupError, setSignupError] = useState("");
   const [signingUp, setSigningUp] = useState(false);
+  const [signedUp, setSignedUp] = useState(false);
   const resultRef = useRef<HTMLDivElement | null>(null);
+  const explainRef = useRef<HTMLButtonElement | null>(null);
+  useMagnetic(explainRef);
 
   // Searches as you type, like the signup picker.
   useEffect(() => {
@@ -124,6 +132,7 @@ export function InstantExplainer({ from, symbol: fixedSymbol, name: fixedName, o
       } catch {
         // Storage unavailable; the confirm page falls back to generic copy.
       }
+      setSignedUp(true);
       router.push("/confirm-email");
     } catch {
       setSignupError("Something went wrong. Please try again in a moment.");
@@ -162,12 +171,12 @@ export function InstantExplainer({ from, symbol: fixedSymbol, name: fixedName, o
               </ul>
             )}
           </div>
-          <div className={styles.quick}>
+          <PillGlide className={styles.quick}>
             <span>Or try</span>
             {QUICK_PICKS.map((symbol) => (
-              <button type="button" key={symbol} onClick={() => explain(symbol)} disabled={Boolean(loadingSymbol)}>{symbol}</button>
+              <button type="button" key={symbol} className={motion.press} onClick={() => explain(symbol)} disabled={Boolean(loadingSymbol)}>{symbol}</button>
             ))}
-          </div>
+          </PillGlide>
         </>
       ) : (
         !explainer && !loadingSymbol && !failure && fixedSymbol && (
@@ -176,7 +185,7 @@ export function InstantExplainer({ from, symbol: fixedSymbol, name: fixedName, o
               <strong>What&apos;s up with {fixedSymbol}?</strong>
               <p>See what {fixedName ?? fixedSymbol} did at the last close, and why, in plain words. Takes about ten seconds. Free, no signup.</p>
             </div>
-            <button type="button" className={styles.primary} onClick={() => explain(fixedSymbol)}>
+            <button ref={explainRef} type="button" className={`${styles.primary} ${motion.press}`} onClick={() => explain(fixedSymbol)}>
               <Sparkles size={16} /> Explain {fixedSymbol}
             </button>
           </div>
@@ -184,12 +193,21 @@ export function InstantExplainer({ from, symbol: fixedSymbol, name: fixedName, o
       )}
 
       <div ref={resultRef} aria-live="polite">
+        {/* Skeleton handoff: while we wait, a shimmering outline of the card holds its place, and the real card grows
+            out of it when it arrives. */}
         {loadingSymbol && (
-          <div className={styles.loading}>
-            <span className={styles.spinner} aria-hidden="true" />
-            <div>
-              <strong>{loadingSymbol}</strong>
-              <p>{WAIT_LINES[waitLine]}…</p>
+          <div className={styles.skeleton} aria-busy="true">
+            <p className={styles.skeletonStatus}><strong>{loadingSymbol}</strong> {WAIT_LINES[waitLine]}…</p>
+            <div className={styles.skeletonHead} aria-hidden="true">
+              <i className={styles.skLogo} />
+              <span><i style={{ width: 70 }} /><i style={{ width: "min(180px, 60%)" }} /></span>
+              <span className={styles.skRight}><i style={{ width: 64 }} /><i style={{ width: 48 }} /></span>
+            </div>
+            <i className={styles.skHeadline} aria-hidden="true" />
+            <i className={styles.skHeadline} style={{ width: "62%" }} aria-hidden="true" />
+            <div className={styles.skLines} aria-hidden="true"><i /><i /><i style={{ width: "78%" }} /></div>
+            <div className={styles.skParts} aria-hidden="true">
+              {[0, 1, 2].map((part) => <span key={part}><i style={{ width: 120 }} /><i /><i style={{ width: "70%" }} /></span>)}
             </div>
           </div>
         )}
@@ -197,7 +215,10 @@ export function InstantExplainer({ from, symbol: fixedSymbol, name: fixedName, o
         {failure && !loadingSymbol && <p className={styles.failure}>{failure.text}</p>}
 
         {explainer && !loadingSymbol && (
-          <WhyCard explainer={explainer} shareLink />
+          <div className={styles.handoff}>
+            <WhyCard explainer={explainer} shareLink />
+            {explainer.sessionDate && <HelpfulHeart symbol={explainer.symbol} date={explainer.sessionDate} from={from} />}
+          </div>
         )}
 
         {shownSymbol && !loadingSymbol && onFollow && (
@@ -222,9 +243,16 @@ export function InstantExplainer({ from, symbol: fixedSymbol, name: fixedName, o
                 placeholder="you@email.com"
                 aria-label="Email address"
               />
-              <button type="submit" className={styles.primary} disabled={signingUp}>
-                {signingUp ? "Signing you up…" : <>Send me {shownSymbol} daily <ArrowRight size={15} /></>}
-              </button>
+              <ProgressButton
+                type="submit"
+                className={styles.primary}
+                disabled={signingUp || signedUp}
+                state={signedUp ? "done" : signingUp ? "busy" : "idle"}
+                busyLabel="Signing you up…"
+                doneLabel="Check your inbox"
+              >
+                Send me {shownSymbol} daily <ArrowRight size={15} />
+              </ProgressButton>
             </div>
             {signupError && <p className={styles.signupError}>{signupError}</p>}
           </form>

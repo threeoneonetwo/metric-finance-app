@@ -19,7 +19,8 @@ export type PostHogEventName =
   | "pro_paywall_shown"
   | "instant_explainer_requested"
   | "instant_explainer_shown"
-  | "instant_signup_submitted";
+  | "instant_signup_submitted"
+  | "why_helpful_clicked";
 
 type PostHogEventProperties = Record<string, string | number | boolean | null | undefined>;
 

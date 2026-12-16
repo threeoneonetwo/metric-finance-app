@@ -6,6 +6,7 @@ import { BriefingHistory, PastBriefs, type BriefingSummary } from "./briefing-hi
 import { WatchlistMoves, type WatchlistMove } from "./watchlist-moves";
 import { SiteFooter } from "./site-footer";
 import { SiteHeader } from "./site-header";
+import { ProgressButton } from "./motion/progress-button";
 import styles from "./newsletter-landing.module.css";
 import { StockPicker } from "./stock-picker";
 import type { Stock } from "@/lib/stocks";
@@ -107,14 +108,17 @@ export function ManageWatchlist({ token, exp, sig, email, initialPicks, maxPicks
             />
 
             <div className={styles.manageActions}>
-              <button
+              <ProgressButton
                 type="button"
                 onClick={save}
                 disabled={status === "saving" || (!isDirty && status === "saved")}
                 className={styles.manageSave}
+                state={status === "saving" ? "busy" : status === "saved" && !isDirty ? "done" : "idle"}
+                busyLabel="Saving…"
+                doneLabel="Saved"
               >
-                {status === "saving" ? "Saving…" : status === "saved" && !isDirty ? "Saved" : "Save watchlist"}
-              </button>
+                Save watchlist
+              </ProgressButton>
             </div>
 
             {error ? (

@@ -3,6 +3,9 @@
 /** The page address for an explainer, like /why/nvda/2026-11-25. */
 export const whyHref = (page: { symbol: string; sessionDate: string }) => `/why/${page.symbol.toLowerCase().replace(/\./g, "-")}/${page.sessionDate}`;
 
+/** A stock's /why page, like /why/brk-b. */
+export const whyStockHref = (symbol: string) => `/why/${symbol.toLowerCase().replace(/\./g, "-")}`;
+
 /** "2026-11-25" as "November 25, 2026". */
 export const longDate = (date: string) =>
   new Intl.DateTimeFormat("en-US", { timeZone: "UTC", month: "long", day: "numeric", year: "numeric" }).format(new Date(`${date}T12:00:00Z`));

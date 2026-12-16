@@ -1,7 +1,7 @@
 "use client";
 
 // The homepage. From top to bottom: a hero with the daily brief signup and the day's biggest moves, the stock search, what is in the brief, our promises, FAQ and a final call to action.
-import { FormEvent, useState } from "react";
+import { FormEvent, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowRight, Check } from "lucide-react";
@@ -11,6 +11,10 @@ import styles from "./newsletter-landing.module.css";
 import { StockPicker } from "./stock-picker";
 import { InstantExplainer } from "./instant-explainer";
 import { MoversStrip, type Mover } from "./movers-strip";
+import { ProgressButton } from "./motion/progress-button";
+import { MagneticLink } from "./motion/magnetic-link";
+import { useMagnetic } from "./motion/magnetic";
+import motion from "./motion/motion.module.css";
 import instantStyles from "./instant-explainer.module.css";
 import { limitsFor, stocksInWords } from "@/lib/plan";
 import { FAQS } from "@/lib/faqs";
@@ -87,7 +91,12 @@ export function NewsletterLanding({ movers = [] }: { movers?: Mover[] }) {
   const [error, setError] = useState("");
   const [submitted, setSubmitted] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const [sent, setSent] = useState(false);
   const [openFaq, setOpenFaq] = useState(0);
+  // Which FAQ icon was just tapped and whether it opened, so only that one plays its squash.
+  const [faqToggle, setFaqToggle] = useState<{ index: number; open: boolean } | null>(null);
+  const submitRef = useRef<HTMLButtonElement | null>(null);
+  useMagnetic(submitRef);
 
   const emailValid = /^\S+@\S+\.\S+$/.test(email.trim());
   const limits = limitsFor(email);
@@ -151,6 +160,7 @@ export function NewsletterLanding({ movers = [] }: { movers?: Mover[] }) {
       } catch {
         // Storage unavailable; the confirm page falls back to generic copy.
       }
+      setSent(true);
       router.push("/confirm-email");
     } catch {
       setError("Something went wrong. Please try again in a moment.");
@@ -204,9 +214,16 @@ export function NewsletterLanding({ movers = [] }: { movers?: Mover[] }) {
                       aria-label="Email address"
                       className={error ? styles.inputError : ""}
                     />
-                    <button type="submit" disabled={!emailValid || picks.length === 0 || submitting}>
-                      {submitting ? "Signing you up…" : "Get my brief"}
-                    </button>
+                    <ProgressButton
+                      ref={submitRef}
+                      type="submit"
+                      disabled={!emailValid || picks.length === 0 || submitting || sent}
+                      state={sent ? "done" : submitting ? "busy" : "idle"}
+                      busyLabel="Signing you up…"
+                      doneLabel="Check your inbox"
+                    >
+                      Get my brief
+                    </ProgressButton>
                   </div>
                   <p className={error ? styles.error : styles.note}>{error || "Free. One short email each trading day after the close. Unsubscribe in one click."}</p>
                   <Link href="/brief" className={styles.sampleLink}>Read a sample brief <ArrowRight size={14} /></Link>
@@ -285,8 +302,9 @@ export function NewsletterLanding({ movers = [] }: { movers?: Mover[] }) {
               const open = openFaq === index;
               return (
                 <div key={item.question} className={styles.faqRow}>
-                  <button type="button" onClick={() => setOpenFaq(open ? -1 : index)} aria-expanded={open}>
-                    {item.question}<span className={open ? styles.faqIconOpen : ""}>+</span>
+                  <button type="button" onClick={() => { setOpenFaq(open ? -1 : index); setFaqToggle({ index, open: !open }); }} aria-expanded={open}>
+                    {item.question}
+                    <span className={`${open ? styles.faqIconOpen : ""} ${faqToggle?.index === index ? (faqToggle.open ? motion.squashA : motion.squashB) : ""}`}>+</span>
                   </button>
                   <div className={`${styles.faqAnswerWrap} ${open ? styles.faqAnswerOpen : ""}`}>
                     <div><p>{item.answer}</p></div>
@@ -306,7 +324,7 @@ export function NewsletterLanding({ movers = [] }: { movers?: Mover[] }) {
           <h2>Finally understand why your stocks move</h2>
           <p>Pick the stocks you care about. Every trading day at 5 PM ET, you get what happened and why, in two minutes of plain English.</p>
           <div className={styles.ctaActions}>
-            <a href="#signup" className={styles.ctaPrimary}>Build my watchlist <ArrowRight size={16} /></a>
+            <MagneticLink href="#signup" className={`${styles.ctaPrimary} ${motion.press}`}>Build my watchlist <ArrowRight size={16} /></MagneticLink>
             <Link href="/brief" className={styles.ctaSecondary}>Read a sample brief</Link>
           </div>
           <ul className={styles.ctaPerks}>

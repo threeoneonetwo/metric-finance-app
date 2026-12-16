@@ -9,6 +9,7 @@ import { PageShell, SignupCta, SITE } from "@/components/page-shell";
 import { WhyCard, whyHref } from "@/components/why-card";
 import { PriceChart } from "@/components/price-chart";
 import { ShareCard } from "@/components/share-card";
+import { HelpfulHeart } from "@/components/motion/helpful-heart";
 import { getPriceHistory } from "@/lib/prices";
 import { findStock } from "@/lib/stock-entry";
 import { direction, isSessionDate, longDate, percentText } from "@/lib/why";
@@ -83,6 +84,7 @@ export default async function WhyPage({ params }: Props) {
       <h1 className={styles.h1}>{title}</h1>
 
       <WhyCard explainer={explainer} title="h2" />
+      <HelpfulHeart symbol={entry.stock.symbol} date={page.sessionDate} from="why_page" />
       <PriceChart
         symbol={entry.stock.symbol}
         history={window}
