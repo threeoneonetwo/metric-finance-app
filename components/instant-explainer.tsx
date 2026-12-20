@@ -15,6 +15,8 @@ import { useMagnetic } from "./motion/magnetic";
 import motion from "./motion/motion.module.css";
 import styles from "./instant-explainer.module.css";
 import { getPostHogVisitorId, trackPostHogEvent } from "@/lib/posthog";
+import { emailProblemMessage, emailShapeProblem } from "@/lib/email-rules";
+import { EmailHint, signupErrorFrom } from "./email-hint";
 import type { InstantExplainer } from "@/lib/instant/explain";
 
 type Explainer = InstantExplainer;
@@ -48,6 +50,7 @@ export function InstantExplainer({ from, symbol: fixedSymbol, name: fixedName, o
   const [signupError, setSignupError] = useState("");
   const [signingUp, setSigningUp] = useState(false);
   const [signedUp, setSignedUp] = useState(false);
+  const [nudgeHint, setNudgeHint] = useState(false);
   const resultRef = useRef<HTMLDivElement | null>(null);
   const explainRef = useRef<HTMLButtonElement | null>(null);
   useMagnetic(explainRef);
@@ -106,8 +109,13 @@ export function InstantExplainer({ from, symbol: fixedSymbol, name: fixedName, o
   // Signs them up with this one stock already on their watchlist.
   async function signup(event: FormEvent<HTMLFormElement>, symbol: string) {
     event.preventDefault();
-    if (!/^\S+@\S+\.\S+$/.test(email.trim())) {
-      setSignupError("That email doesn't look right. Check it and try again.");
+    const problem = /^\S+@\S+\.\S+$/.test(email.trim()) ? emailShapeProblem(email) : "invalid";
+    if (problem === "typo") {
+      setNudgeHint(true);
+      return;
+    }
+    if (problem) {
+      setSignupError(emailProblemMessage(problem, email));
       return;
     }
     setSigningUp(true);
@@ -123,7 +131,7 @@ export function InstantExplainer({ from, symbol: fixedSymbol, name: fixedName, o
         return;
       }
       if (!response.ok) {
-        setSignupError("Something went wrong. Please try again in a moment.");
+        setSignupError(await signupErrorFrom(response));
         return;
       }
       trackPostHogEvent("instant_signup_submitted", { symbol, from });
@@ -239,7 +247,7 @@ export function InstantExplainer({ from, symbol: fixedSymbol, name: fixedName, o
               <input
                 type="email"
                 value={email}
-                onChange={(event) => { setEmail(event.target.value); setSignupError(""); }}
+                onChange={(event) => { setEmail(event.target.value); setSignupError(""); setNudgeHint(false); }}
                 placeholder="you@email.com"
                 aria-label="Email address"
               />
@@ -254,6 +262,7 @@ export function InstantExplainer({ from, symbol: fixedSymbol, name: fixedName, o
                 Send me {shownSymbol} daily <ArrowRight size={15} />
               </ProgressButton>
             </div>
+            {!signupError && <EmailHint email={email} urgent={nudgeHint} className={styles.signupError} onUse={(fixed) => { setEmail(fixed); setSignupError(""); setNudgeHint(false); }} />}
             {signupError && <p className={styles.signupError}>{signupError}</p>}
           </form>
         )}

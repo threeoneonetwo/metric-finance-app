@@ -18,6 +18,8 @@ import motion from "./motion/motion.module.css";
 import instantStyles from "./instant-explainer.module.css";
 import { limitsFor, stocksInWords } from "@/lib/plan";
 import { FAQS } from "@/lib/faqs";
+import { emailProblemMessage, emailShapeProblem } from "@/lib/email-rules";
+import { EmailHint, signupErrorFrom } from "./email-hint";
 import { getPostHogVisitorId, trackPostHogEvent } from "@/lib/posthog";
 import { type Stock } from "@/lib/stocks";
 
@@ -92,6 +94,7 @@ export function NewsletterLanding({ movers = [] }: { movers?: Mover[] }) {
   const [submitted, setSubmitted] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [sent, setSent] = useState(false);
+  const [nudgeHint, setNudgeHint] = useState(false);
   const [openFaq, setOpenFaq] = useState(0);
   // Which FAQ icon was just tapped and whether it opened, so only that one plays its squash.
   const [faqToggle, setFaqToggle] = useState<{ index: number; open: boolean } | null>(null);
@@ -123,8 +126,15 @@ export function NewsletterLanding({ movers = [] }: { movers?: Mover[] }) {
       setError("Pick at least one stock first.");
       return;
     }
-    if (!emailValid) {
-      setError("That email doesn't look right. Check it and try again.");
+    // Shape and typo checks happen here for instant feedback; the server also checks for a real mail server.
+    const problem = emailValid ? emailShapeProblem(email) : "invalid";
+    if (problem === "typo") {
+      setError("");
+      setNudgeHint(true);
+      return;
+    }
+    if (problem) {
+      setError(emailProblemMessage(problem, email));
       return;
     }
     if (picks.length > limits.stocks) {
@@ -148,7 +158,7 @@ export function NewsletterLanding({ movers = [] }: { movers?: Mover[] }) {
       }
 
       if (!response.ok) {
-        setError("Something went wrong. Please try again in a moment.");
+        setError(await signupErrorFrom(response));
         return;
       }
 
@@ -209,7 +219,7 @@ export function NewsletterLanding({ movers = [] }: { movers?: Mover[] }) {
                     <input
                       type="email"
                       value={email}
-                      onChange={(event) => { setEmail(event.target.value); setError(""); }}
+                      onChange={(event) => { setEmail(event.target.value); setError(""); setNudgeHint(false); }}
                       placeholder="you@email.com"
                       aria-label="Email address"
                       className={error ? styles.inputError : ""}
@@ -225,6 +235,7 @@ export function NewsletterLanding({ movers = [] }: { movers?: Mover[] }) {
                       Get my brief
                     </ProgressButton>
                   </div>
+                  <EmailHint email={email} urgent={nudgeHint} className={styles.note} onUse={(fixed) => { setEmail(fixed); setError(""); setNudgeHint(false); }} />
                   <p className={error ? styles.error : styles.note}>{error || "Free. One short email each trading day after the close. Unsubscribe in one click."}</p>
                   <Link href="/brief" className={styles.sampleLink}>Read a sample brief <ArrowRight size={14} /></Link>
                 </form>
