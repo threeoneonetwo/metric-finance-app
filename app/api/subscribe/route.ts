@@ -7,8 +7,9 @@ import { isInternalEmail, trackServer } from "@/lib/analytics-server";
 import { manageUrl } from "@/lib/manage-link";
 import { hasSesConfig, sendReturningEmail, sendVerificationEmail } from "@/lib/newsletter/ses";
 import { sendSignupAlert } from "@/lib/newsletter/owner-alert";
+import { checkEmail } from "@/lib/email-check";
+import { emailProblemMessage, suggestEmail } from "@/lib/email-rules";
 
-const EMAIL_PATTERN = /^[^\s@<>"']+@[^\s@<>"']+\.[^\s@<>"']+$/;
 const TICKER_PATTERN = /^[A-Z0-9.]{1,10}$/;
 
 export async function POST(request: Request) {
@@ -28,8 +29,14 @@ export async function POST(request: Request) {
   }
 
   const email = body.email.trim().toLowerCase();
-  if (email.length > 254 || !EMAIL_PATTERN.test(email)) {
-    return NextResponse.json({ error: "Invalid email address" }, { status: 400 });
+  // Only addresses that can really get mail: right shape, no misspelled provider, no throwaway inbox, a real mail
+  // server. Our own test addresses skip it. Checked before the rate limit so a typo doesn't use up an attempt.
+  const problem = isInternalEmail(email) ? null : await checkEmail(email);
+  if (problem) {
+    return NextResponse.json(
+      { error: emailProblemMessage(problem, email), code: `email_${problem}`, suggestion: problem === "typo" ? suggestEmail(email) : null },
+      { status: 400 },
+    );
   }
 
   const tickers = [...new Set(body.tickers.map((ticker) => ticker.trim().toUpperCase()))].slice(0, limitsFor(email).stocks);
