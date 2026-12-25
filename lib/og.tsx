@@ -1,4 +1,6 @@
 import { ImageResponse } from "next/og";
+import { logoUrl } from "@/lib/logo";
+import { pngTone } from "@/lib/logo-tone-server";
 
 // Share images for /why pages (1200x630, the size LinkedIn, X, Facebook, iMessage and Slack all expect).
 // One consistent card: brand mark, a short label, a large title with an accent line, and company logos.
@@ -29,24 +31,31 @@ async function interFonts(): Promise<Font[]> {
   }
 }
 
-/** A company logo as a data URL, or null when the logo host has none. Cached for a week. */
-async function logoData(symbol: string): Promise<string | null> {
+type LogoData = { src: string; dark: boolean };
+
+/** A company logo as a data URL plus whether it needs a dark tile, or null when the logo host has none. Cached for a week. */
+async function logoData(symbol: string): Promise<LogoData | null> {
+  const url = logoUrl(symbol);
+  if (!url) return null;
   try {
-    const response = await fetch(`https://images.financialmodelingprep.com/symbol/${symbol.replace(".", "-")}.png`, {
+    const response = await fetch(url, {
       next: { revalidate: 604800 },
       signal: AbortSignal.timeout(4000),
     });
     if (!response.ok || !(response.headers.get("content-type") ?? "").startsWith("image/")) return null;
     const bytes = Buffer.from(await response.arrayBuffer());
-    return `data:${response.headers.get("content-type")};base64,${bytes.toString("base64")}`;
+    const tone = pngTone(bytes);
+    if (tone === "empty") return null;
+    return { src: `data:${response.headers.get("content-type")};base64,${bytes.toString("base64")}`, dark: tone === "dark" };
   } catch {
     return null;
   }
 }
 
-function Logo({ symbol, src }: { symbol: string; src: string | null }) {
+function Logo({ symbol, logo }: { symbol: string; logo: LogoData | null }) {
+  const src = logo?.src;
   return (
-    <div style={{ display: "flex", alignItems: "center", justifyContent: "center", width: 132, height: 132, borderRadius: 32, background: "#ffffff", boxShadow: "0 20px 50px rgba(0,0,0,.45)", overflow: "hidden" }}>
+    <div style={{ display: "flex", alignItems: "center", justifyContent: "center", width: 132, height: 132, borderRadius: 32, background: logo?.dark ? "#05070d" : "#ffffff", border: logo?.dark ? "2px solid rgba(255,255,255,.22)" : "none", boxShadow: "0 20px 50px rgba(0,0,0,.45)", overflow: "hidden" }}>
       {src ? (
         // eslint-disable-next-line @next/next/no-img-element
         <img src={src} width={104} height={104} style={{ objectFit: "contain" }} alt="" />
@@ -89,7 +98,7 @@ export async function ogCard(input: { label: string; title: string; accent?: str
               {symbols.map((symbol, index) => (
                 <div key={symbol} style={{ display: "flex", alignItems: "center", gap: 18 }}>
                   {index > 0 && <div style={{ display: "flex", color: "#7f8fb6", fontSize: 30, fontWeight: 800 }}>vs</div>}
-                  <Logo symbol={symbol} src={logos[index]} />
+                  <Logo symbol={symbol} logo={logos[index]} />
                 </div>
               ))}
             </div>

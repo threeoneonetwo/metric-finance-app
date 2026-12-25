@@ -122,8 +122,6 @@
 .manageSave:active:not(:disabled) { transform: translateY(0); }
 .manageSave:disabled { background: #16213b; color: #67738f; cursor: not-allowed; }
 .manageSaved { display: flex; align-items: center; gap: 8px; margin: 14px 0 0; color: #6fe0dd; font-size: 13px; }
-.manageUnsubscribe { display: inline-block; margin-top: 44px; color: #67738f; font-size: 13px; text-decoration: underline; text-underline-offset: 4px; transition: color 150ms ease; }
-.manageUnsubscribe:hover { color: #ebecee; }
 
 /* ── Briefing history ── */
 .todaysBriefCard {
@@ -182,8 +180,11 @@
 .briefingLatestCard:hover { border-color: #3a4c7a; transform: translateY(-2px); }
 .briefingLatestCard .todaysBriefHeadline { margin-top: 2px; }
 .briefingLatestCard > p { margin: 14px 0 18px; color: #a9b8d1; font-size: 14px; line-height: 1.65; }
-.briefingLatestCta { display: inline-flex; align-items: center; gap: 8px; color: #8fb0ff; font-size: 13.5px; font-weight: 700; }
-.briefingLatestCta svg { flex-shrink: 0; }
+/* Looks like a button (the whole card is the link), never bare text (the owner asked for this in December 2026). */
+.briefingLatestCta { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 16px; border: 1px solid rgba(143, 176, 255, .35); border-radius: 999px; background: rgba(143, 176, 255, .1); color: #cfdcff; font-size: 13.5px; font-weight: 700; transition: border-color 150ms ease, background-color 150ms ease, color 150ms ease; }
+.briefingLatestCta svg { flex-shrink: 0; transition: transform 150ms cubic-bezier(0.16, 1, 0.3, 1); }
+a:hover .briefingLatestCta { border-color: rgba(143, 176, 255, .6); background: rgba(143, 176, 255, .18); color: #fff; }
+a:hover .briefingLatestCta svg { transform: translateX(3px); }
 
 @media (max-width: 760px) {
   .briefingRowHead { flex-wrap: wrap; gap: 8px 16px; }
@@ -574,8 +575,20 @@
 @media (max-width: 980px) { .manageInner.dashboard { grid-template-columns: 1fr; gap: 8px; max-width: 720px; } }
 
 .watchMoves { margin: 32px 0 40px; }
-.watchMovesHead { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.watchMovesHead { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 18px; }
+.watchMovesHead .briefingHeading { margin: 0; }
 .watchMovesHead span { color: #9aa6c0; font-size: 13px; }
+.watchMovesMeta { display: flex; align-items: center; gap: 14px; }
+.watchEditor { padding: 20px; border: 1px solid #1d2740; border-radius: 16px; background: #090e1a; }
+.watchEditor .manageActions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 24px; }
+/* Secondary actions as buttons, never bare text links (the owner asked for this in December 2026). */
+.pillButton { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 40px; padding: 0 16px; border: 1px solid #2a3554; border-radius: 999px; background: #0d1426; color: #dfe5f3; cursor: pointer; font: inherit; font-size: 13.5px; font-weight: 600; text-decoration: none; white-space: nowrap; transition: border-color 150ms ease, background-color 150ms ease, color 150ms ease, transform 150ms cubic-bezier(0.16, 1, 0.3, 1); }
+.pillButton:hover { border-color: #4a5c8c; background: #131c33; color: #fff; transform: translateY(-1px); }
+.pillButton:active { transform: translateY(0); }
+.pillButton:focus-visible { outline: 2px solid #8fa8fa; outline-offset: 2px; }
+.pillButtonQuiet { border-color: #222c45; background: transparent; color: #a3aec8; }
+.pillButtonQuiet:hover { border-color: rgba(248, 113, 113, .5); background: rgba(248, 113, 113, .08); color: #fca5a5; }
+.accountButtons { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 32px; }
 .watchMoves ul { margin: 0; padding: 0; list-style: none; border: 1px solid #1d2740; border-radius: 16px; overflow: hidden; }
 .watchMoves li + li { border-top: 1px solid #141c30; }
 .watchMoves a { display: grid; grid-template-columns: auto minmax(0, 1fr) 120px auto; align-items: center; gap: 14px; padding: 12px 16px; background: #090e1a; color: #fff; transition: background-color 150ms ease; }
@@ -607,4 +620,4 @@
 /* The final call to action headline is longer now, so it wraps onto two balanced lines instead of running off the panel. */
 .ctaPanel h2 { max-width: 780px; margin-right: auto; margin-left: auto; white-space: normal; text-wrap: balance; }
 @media (max-width: 760px) { .ctaPanel h2 { font-size: clamp(28px, 8vw, 40px); } }
-@media (max-width: 520px) { .watchMovesHead { flex-direction: column; gap: 0; margin-bottom: 14px; } .watchMovesHead .briefingHeading { margin-bottom: 2px; } }
+@media (max-width: 520px) { .watchMovesHead { flex-direction: column; gap: 0; margin-bottom: 14px; } .watchMovesHead .briefingHeading { margin-bottom: 2px; } .watchMovesHead { align-items: stretch; text-align: left; } .watchMovesMeta { width: 100%; justify-content: space-between; } .watchEditor { padding: 14px; } .watchEditor .manageActions .pillButton { width: 100%; min-height: 48px; } }

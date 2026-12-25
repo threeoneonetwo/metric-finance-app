@@ -157,6 +157,8 @@
 .card .chips li { padding-left: 0; margin: 0; }
 .card .chips li::before { display: none; }
 .logo { border: 1px solid rgba(255, 255, 255, .18); }
+/* White logos on a see through background (BlackRock, Visa) get a dark tile so they stay visible. */
+.logoDark { background: #05070d; color: #fff; }
 
 /* Centered hero on the /why hub */
 .hero { display: flex; flex-direction: column; align-items: center; padding: 28px 0 8px; text-align: center; }
