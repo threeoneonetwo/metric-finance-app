@@ -571,8 +571,9 @@ a:hover .briefingLatestCta svg { transform: translateX(3px); }
 .manageInner.dashboard { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 48px; max-width: 1140px; align-items: start; }
 .dashboardMain { min-width: 0; }
 .dashboardSide { min-width: 0; padding-top: 6px; }
-@media (min-width: 981px) { .dashboardSide { position: sticky; top: 96px; } }
-@media (max-width: 980px) { .manageInner.dashboard { grid-template-columns: 1fr; gap: 8px; max-width: 720px; } }
+/* The page sits in a 430px frame below 1024px, so two columns only start there. */
+@media (min-width: 1024px) { .dashboardSide { position: sticky; top: 96px; } }
+@media (max-width: 1023px) { .manageInner.dashboard { grid-template-columns: 1fr; gap: 8px; max-width: 720px; } }
 
 .watchMoves { margin: 32px 0 40px; }
 .watchMovesHead { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 18px; }
@@ -588,11 +589,13 @@ a:hover .briefingLatestCta svg { transform: translateX(3px); }
 .pillButton:focus-visible { outline: 2px solid #8fa8fa; outline-offset: 2px; }
 .pillButtonQuiet { border-color: #222c45; background: transparent; color: #a3aec8; }
 .pillButtonQuiet:hover { border-color: rgba(248, 113, 113, .5); background: rgba(248, 113, 113, .08); color: #fca5a5; }
-.accountButtons { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 32px; }
+/* Side by side at equal width, never stacked: the labels stay short so both fit the side column and small phones. */
+.accountButtons { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 32px; }
 .watchMoves ul { margin: 0; padding: 0; list-style: none; border: 1px solid #1d2740; border-radius: 16px; overflow: hidden; }
 .watchMoves li + li { border-top: 1px solid #141c30; }
-.watchMoves a { display: grid; grid-template-columns: auto minmax(0, 1fr) 120px auto; align-items: center; gap: 14px; padding: 12px 16px; background: #090e1a; color: #fff; transition: background-color 150ms ease; }
-.watchMoves a:hover { background: #0e1528; }
+.watchMoves a { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 14px; padding: 12px 16px; background: #090e1a; color: #fff; transition: background-color 150ms ease; }
+/* Rows only change colour on hover: the site wide link nudge would push them out of line with the rows around them. */
+.watchMoves li a:hover, .pastWeeks li a:hover { background: #0e1528; opacity: 1; transform: none; }
 .watchMovesName strong { display: block; font-family: ui-monospace, Menlo, monospace; font-size: 14px; }
 .watchMovesName small { display: block; overflow: hidden; color: #9aa6c0; font-size: 13px; text-overflow: ellipsis; white-space: nowrap; }
 .watchUp, .watchDown { font-family: ui-monospace, Menlo, monospace; font-size: 14px; font-weight: 800; text-align: right; }
@@ -603,7 +606,7 @@ a:hover .briefingLatestCta svg { transform: translateX(3px); }
 .watchSince b { font-size: 12px; font-weight: 700; }
 .watchSinceNote { margin: 10px 2px 0; color: #8b98b8; font-size: 12px; }
 @media (max-width: 520px) {
-  .watchMoves a { grid-template-columns: auto minmax(0, 1fr) 56px auto; gap: 10px; padding: 12px; }
+  .watchMoves a { gap: 10px; padding: 12px; }
   .watchChange { min-width: 60px; }
 }
 
@@ -612,7 +615,6 @@ a:hover .briefingLatestCta svg { transform: translateX(3px); }
 .pastWeeks ul { margin: 0; padding: 0; list-style: none; border: 1px solid #1d2740; border-radius: 14px; overflow: hidden; }
 .pastWeeks li + li { border-top: 1px solid #141c30; }
 .pastWeeks a { display: flex; gap: 12px; padding: 11px 14px; background: #090e1a; color: #e6ebf5; transition: background-color 150ms ease; }
-.pastWeeks a:hover { background: #0e1528; }
 .pastWeekDay { flex: none; width: 34px; color: #8fb0ff; font-family: ui-monospace, Menlo, monospace; font-size: 12px; font-weight: 700; padding-top: 2px; }
 .pastWeekTitle { font-size: 14px; font-weight: 600; line-height: 1.45; }
 .dashboardSide .pastWeeks { margin-bottom: 28px; }

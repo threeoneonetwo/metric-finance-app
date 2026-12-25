@@ -1,7 +1,6 @@
-// The reader's stocks at the last close, each with its move, a one month line and how it has done since they followed it.
+// The reader's stocks at the last close, each with its move and how it has done since they followed it (numbers only, no chart).
 // The dashboard's "Your stocks" section (in manage-watchlist.tsx) owns the heading and the edit controls around this list.
 import Link from "next/link";
-import { Sparkline } from "./price-chart";
 import { StockLogo } from "./stock-logo";
 import styles from "./newsletter-landing.module.css";
 
@@ -10,7 +9,6 @@ export type WatchlistMove = {
   name: string;
   changePercent: number;
   date: string;
-  closes: number[];
   /** The move since the reader started following, measured from the close on `since`. */
   since: { since: string; changePercent: number } | null;
 };
@@ -32,7 +30,6 @@ export function WatchlistMoveList({ moves }: { moves: WatchlistMove[] }) {
               <Link href={`/why/${move.symbol.toLowerCase().replace(/\./g, "-")}`}>
                 <StockLogo symbol={move.symbol} />
                 <span className={styles.watchMovesName}><strong>{move.symbol}</strong><small>{move.name}</small></span>
-                <span className={styles.watchMovesSpark}><Sparkline history={move.closes.map((close, index) => ({ date: String(index), close }))} up={up} /></span>
                 <span className={styles.watchChange}>
                   <span className={up ? styles.watchUp : styles.watchDown}>{signed(move.changePercent)}</span>
                   {move.since && (
