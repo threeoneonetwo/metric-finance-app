@@ -1,5 +1,5 @@
 // The reader's stocks at the last close, each with its move, a one month line and how it has done since they followed it.
-// Shown on the dashboard under the latest brief.
+// The dashboard's "Your stocks" section (in manage-watchlist.tsx) owns the heading and the edit controls around this list.
 import Link from "next/link";
 import { Sparkline } from "./price-chart";
 import { StockLogo } from "./stock-logo";
@@ -18,16 +18,12 @@ export type WatchlistMove = {
 const shortDay = (date: string) => new Intl.DateTimeFormat("en-US", { timeZone: "UTC", month: "short", day: "numeric" }).format(new Date(`${date}T12:00:00Z`));
 const signed = (value: number) => `${value >= 0 ? "+" : ""}${value.toFixed(1)}%`;
 
-const dayLabel = (date: string) => new Intl.DateTimeFormat("en-US", { timeZone: "UTC", weekday: "long", month: "short", day: "numeric" }).format(new Date(`${date}T12:00:00Z`));
+export const dayLabel = (date: string) => new Intl.DateTimeFormat("en-US", { timeZone: "UTC", weekday: "long", month: "short", day: "numeric" }).format(new Date(`${date}T12:00:00Z`));
 
-export function WatchlistMoves({ moves }: { moves: WatchlistMove[] }) {
+export function WatchlistMoveList({ moves }: { moves: WatchlistMove[] }) {
   if (moves.length === 0) return null;
   return (
-    <div className={styles.watchMoves}>
-      <div className={styles.watchMovesHead}>
-        <h2 className={styles.briefingHeading}>Your stocks at the last close</h2>
-        <span>{dayLabel(moves[0].date)}</span>
-      </div>
+    <>
       <ul>
         {moves.map((move) => {
           const up = move.changePercent >= 0;
@@ -51,6 +47,6 @@ export function WatchlistMoves({ moves }: { moves: WatchlistMove[] }) {
         })}
       </ul>
       {moves.some((move) => move.since) && <p className={styles.watchSinceNote}>The smaller figure is each stock&apos;s move since you started following it.</p>}
-    </div>
+    </>
   );
 }

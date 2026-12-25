@@ -5,6 +5,7 @@ import { Search, X } from "lucide-react";
 // Shares the landing page stylesheet so both surfaces stay visually identical.
 import styles from "./newsletter-landing.module.css";
 import { MAX_PICKS, STOCKS, type Stock } from "@/lib/stocks";
+import { useLogo } from "@/components/use-logo";
 
 type StockPickerProps = {
   picks: Stock[];
@@ -18,10 +19,6 @@ type StockPickerProps = {
 export function StockPicker({ picks, onPicksChange, label, mobileLabel, maxPicks = MAX_PICKS }: StockPickerProps) {
   const [query, setQuery] = useState("");
   const [focused, setFocused] = useState(false);
-  const [logoErrors, setLogoErrors] = useState<Set<string>>(new Set());
-
-  const handleLogoError = (symbol: string) => setLogoErrors((current) => new Set(current).add(symbol));
-
   const [remote, setRemote] = useState<Stock[]>([]);
   const [searchedFor, setSearchedFor] = useState("");
 
@@ -100,7 +97,7 @@ export function StockPicker({ picks, onPicksChange, label, mobileLabel, maxPicks
           <div id="stock-search-results" className={styles.results} role="listbox">
             {results.length ? results.map((stock) => (
               <button type="button" key={stock.symbol} onMouseDown={() => addStock(stock)}>
-                <StockLogo symbol={stock.symbol} hasError={logoErrors.has(stock.symbol)} onError={handleLogoError} className={styles.resultLogo} fallbackClassName={styles.resultLogoFallback} />
+                <StockLogo symbol={stock.symbol} className={styles.resultLogo} fallbackClassName={styles.resultLogoFallback} />
                 <strong>{stock.symbol}</strong>
                 <span>{stock.name}</span>
                 <small>{stock.exchange}</small>
@@ -115,7 +112,7 @@ export function StockPicker({ picks, onPicksChange, label, mobileLabel, maxPicks
           {picks.map((stock, index) => (
             <div className={styles.pick} key={stock.symbol}>
               <span className={styles.pickNumber}>{index + 1}</span>
-              <StockLogo symbol={stock.symbol} hasError={logoErrors.has(stock.symbol)} onError={handleLogoError} className={styles.pickLogo} fallbackClassName={styles.pickLogoFallback} />
+              <StockLogo symbol={stock.symbol} className={styles.pickLogo} fallbackClassName={styles.pickLogoFallback} />
               <strong>{stock.symbol}</strong>
               <span className={styles.pickName}>{stock.name}</span>
               <small>{stock.exchange}</small>
@@ -140,29 +137,23 @@ export function StockPicker({ picks, onPicksChange, label, mobileLabel, maxPicks
   );
 }
 
-function StockLogo({
-  symbol,
-  hasError,
-  onError,
-  className,
-  fallbackClassName,
-}: {
-  symbol: string;
-  hasError: boolean;
-  onError: (symbol: string) => void;
-  className: string;
-  fallbackClassName: string;
-}) {
-  if (hasError) {
+function StockLogo({ symbol, className, fallbackClassName }: { symbol: string; className: string; fallbackClassName: string }) {
+  const { src, failed, dark, attach, onLoad, onError } = useLogo(symbol);
+  if (failed || !src) {
     return <span className={fallbackClassName}>{symbol[0]}</span>;
   }
   return (
+    // eslint-disable-next-line @next/next/no-img-element
     <img
+      ref={attach}
       className={className}
-      src={`https://images.financialmodelingprep.com/symbol/${symbol}.png`}
+      src={src}
       alt=""
       loading="lazy"
-      onError={() => onError(symbol)}
+      crossOrigin="anonymous"
+      style={dark ? { background: "#05070d" } : undefined}
+      onLoad={onLoad}
+      onError={onError}
     />
   );
 }

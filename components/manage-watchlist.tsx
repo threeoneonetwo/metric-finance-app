@@ -1,9 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import { Check } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { Check, LogOut, Pencil } from "lucide-react";
 import { BriefingHistory, PastBriefs, type BriefingSummary } from "./briefing-history";
-import { WatchlistMoves, type WatchlistMove } from "./watchlist-moves";
+import { WatchlistMoveList, dayLabel, type WatchlistMove } from "./watchlist-moves";
 import { SiteFooter } from "./site-footer";
 import { SiteHeader } from "./site-header";
 import { ProgressButton } from "./motion/progress-button";
@@ -31,6 +32,10 @@ export function ManageWatchlist({ token, exp, sig, email, initialPicks, maxPicks
   const [savedPicks, setSavedPicks] = useState<Stock[]>(initialPicks);
   const [status, setStatus] = useState<"idle" | "saving" | "saved">("idle");
   const [error, setError] = useState("");
+  // The stock list and the watchlist editor share one section; with no prices to show, it opens straight in edit mode.
+  const [editing, setEditing] = useState(false);
+  const router = useRouter();
+  const showEditor = editing || moves.length === 0;
 
   const isDirty =
     picks.length !== savedPicks.length ||
@@ -60,6 +65,9 @@ export function ManageWatchlist({ token, exp, sig, email, initialPicks, maxPicks
 
       setSavedPicks(picks);
       setStatus("saved");
+      setEditing(false);
+      // Reload the dashboard's server data so the list shows the new stocks' moves.
+      router.refresh();
     } catch {
       setError("Something went wrong. Please try again in a moment.");
       setStatus("idle");
@@ -94,43 +102,72 @@ export function ManageWatchlist({ token, exp, sig, email, initialPicks, maxPicks
             showPast={false}
           />
 
-          {/* Each saved stock's move at the last close, with a one month line. */}
-          <WatchlistMoves moves={moves} />
-
-          <h2 className={styles.briefingHeading}>Manage your watchlist</h2>
-          <div className={styles.signup}>
-            <StockPicker
-              picks={picks}
-              onPicksChange={(next) => { setPicks(next); setError(""); setStatus("idle"); }}
-              label={`Your watchlist · up to ${stocksInWords(maxPicks)} stocks`}
-              maxPicks={maxPicks}
-              mobileLabel="Your watchlist"
-            />
-
-            <div className={styles.manageActions}>
-              <ProgressButton
-                type="button"
-                onClick={save}
-                disabled={status === "saving" || (!isDirty && status === "saved")}
-                className={styles.manageSave}
-                state={status === "saving" ? "busy" : status === "saved" && !isDirty ? "done" : "idle"}
-                busyLabel="Saving…"
-                doneLabel="Saved"
-              >
-                Save watchlist
-              </ProgressButton>
+          {/* "Your stocks": each saved stock's move at the last close, edited in place. */}
+          <section className={styles.watchMoves} aria-labelledby="your-stocks">
+            <div className={styles.watchMovesHead}>
+              <h2 id="your-stocks" className={styles.briefingHeading}>
+                {showEditor ? "Your stocks" : "Your stocks at the last close"}
+              </h2>
+              <div className={styles.watchMovesMeta}>
+                {!showEditor && <span>{dayLabel(moves[0].date)}</span>}
+                {!showEditor && (
+                  <button type="button" className={styles.pillButton} onClick={() => { setEditing(true); setStatus("idle"); }}>
+                    <Pencil size={14} aria-hidden="true" /> Edit stocks
+                  </button>
+                )}
+              </div>
             </div>
 
-            {error ? (
-              <p className={styles.error}>{error}</p>
-            ) : status === "saved" && !isDirty ? (
-              <p className={styles.manageSaved} aria-live="polite">
-                <Check size={15} /> Your next brief will use this watchlist.
-              </p>
+            {showEditor ? (
+              <div className={styles.watchEditor}>
+                <StockPicker
+                  picks={picks}
+                  onPicksChange={(next) => { setPicks(next); setError(""); setStatus("idle"); }}
+                  label={`Your watchlist · up to ${stocksInWords(maxPicks)} stocks`}
+                  maxPicks={maxPicks}
+                  mobileLabel="Your watchlist"
+                />
+
+                <div className={styles.manageActions}>
+                  <ProgressButton
+                    type="button"
+                    onClick={save}
+                    disabled={status === "saving" || (!isDirty && status === "saved")}
+                    className={styles.manageSave}
+                    state={status === "saving" ? "busy" : status === "saved" && !isDirty ? "done" : "idle"}
+                    busyLabel="Saving…"
+                    doneLabel="Saved"
+                  >
+                    Save watchlist
+                  </ProgressButton>
+                  {moves.length > 0 && (
+                    <button
+                      type="button"
+                      className={styles.pillButton}
+                      onClick={() => { setPicks(savedPicks); setEditing(false); setError(""); setStatus("idle"); }}
+                    >
+                      Cancel
+                    </button>
+                  )}
+                </div>
+
+                {error ? (
+                  <p className={styles.error}>{error}</p>
+                ) : (
+                  <p className={styles.note}>Changes take effect from your next brief.</p>
+                )}
+              </div>
             ) : (
-              <p className={styles.note}>Changes take effect from your next brief.</p>
+              <>
+                <WatchlistMoveList moves={moves} />
+                {status === "saved" && (
+                  <p className={styles.manageSaved} aria-live="polite">
+                    <Check size={15} /> Saved. Your next brief will use this watchlist.
+                  </p>
+                )}
+              </>
             )}
-          </div>
+          </section>
 
           </div>
 
@@ -138,12 +175,14 @@ export function ManageWatchlist({ token, exp, sig, email, initialPicks, maxPicks
           <aside className={styles.dashboardSide}>
           <PastBriefs briefings={briefings} linkQuery={`token=${token}&exp=${exp}&sig=${sig}`} />
 
-          <a className={styles.manageUnsubscribe} href={`/api/unsubscribe?token=${token}`}>
-            Unsubscribe from the brief
-          </a>
-          <a className={styles.manageUnsubscribe} href="/api/session/clear" style={{ marginLeft: 20 }}>
-            Sign out of this device
-          </a>
+          <div className={styles.accountButtons}>
+            <a className={styles.pillButton} href="/api/session/clear">
+              <LogOut size={14} aria-hidden="true" /> Sign out of this device
+            </a>
+            <a className={`${styles.pillButton} ${styles.pillButtonQuiet}`} href={`/api/unsubscribe?token=${token}`}>
+              Unsubscribe from the brief
+            </a>
+          </div>
           </aside>
         </div>
       </section>
