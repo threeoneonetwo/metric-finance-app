@@ -84,7 +84,10 @@ body > main {
   max-width: 430px;
   min-height: 100vh;
   min-height: 100dvh;
+  /* clip, not hidden: hidden also makes main its own scroll area, and the scroll motion's shifted footer gave that area
+     40px of room, so the wheel moved it instead of the page and scrolling felt stuck. hidden is only for old browsers. */
   overflow-x: hidden;
+  overflow: clip;
   position: relative;
   width: 100%;
 }
