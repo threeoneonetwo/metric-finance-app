@@ -572,7 +572,6 @@ a:hover .briefingLatestCta svg { transform: translateX(3px); }
 .dashboardMain { min-width: 0; }
 .dashboardSide { min-width: 0; padding-top: 6px; }
 /* The page sits in a 430px frame below 1024px, so two columns only start there. */
-@media (min-width: 1024px) { .dashboardSide { position: sticky; top: 96px; } }
 @media (max-width: 1023px) { .manageInner.dashboard { grid-template-columns: 1fr; gap: 8px; max-width: 720px; } }
 
 .watchMoves { margin: 32px 0 40px; }
