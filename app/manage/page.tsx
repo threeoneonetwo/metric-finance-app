@@ -88,7 +88,7 @@ export default async function ManagePage({ searchParams }: ManagePageProps) {
         maxPicks={limits.stocks}
         moves={subscriber.tickers
           .flatMap((symbol) => lastMoves.find((move) => move.symbol === symbol) ?? [])
-          .map((move) => ({ symbol: move.symbol, name: resolveStock(move.symbol)?.name ?? move.symbol, changePercent: move.changePercent, date: move.date, closes: move.history.map((day) => day.close), since: sinceMoves.get(move.symbol) ?? null }))}
+          .map((move) => ({ symbol: move.symbol, name: resolveStock(move.symbol)?.name ?? move.symbol, changePercent: move.changePercent, date: move.date, since: sinceMoves.get(move.symbol) ?? null }))}
         briefings={oneBriefPerDay(briefings).map((briefing) => ({
           id: briefing.id,
           tickers: briefing.tickers,

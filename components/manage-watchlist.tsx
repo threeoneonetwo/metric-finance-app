@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Check, LogOut, Pencil } from "lucide-react";
+import { Check, LogOut, MailX, Pencil } from "lucide-react";
 import { BriefingHistory, PastBriefs, type BriefingSummary } from "./briefing-history";
 import { WatchlistMoveList, dayLabel, type WatchlistMove } from "./watchlist-moves";
 import { SiteFooter } from "./site-footer";
@@ -177,10 +177,10 @@ export function ManageWatchlist({ token, exp, sig, email, initialPicks, maxPicks
 
           <div className={styles.accountButtons}>
             <a className={styles.pillButton} href="/api/session/clear">
-              <LogOut size={14} aria-hidden="true" /> Sign out of this device
+              <LogOut size={14} aria-hidden="true" /> Sign out
             </a>
             <a className={`${styles.pillButton} ${styles.pillButtonQuiet}`} href={`/api/unsubscribe?token=${token}`}>
-              Unsubscribe from the brief
+              <MailX size={14} aria-hidden="true" /> Unsubscribe
             </a>
           </div>
           </aside>
