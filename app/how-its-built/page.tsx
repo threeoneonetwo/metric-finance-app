@@ -23,8 +23,8 @@ const STEPS = [
   },
   {
     title: "It gathers the facts for each stock",
-    body: "Closing prices and the S&P 500 come from Nasdaq, the latest quarterly sales, margins, cash and debt from SEC filings, plus each company's closest rivals, recent headlines and the next earnings date.",
-    tags: ["Nasdaq", "SEC EDGAR", "News headlines"],
+    body: "Closing prices and the S&P 500 come from Yahoo Finance, the latest quarterly sales, margins, cash and debt from SEC filings, plus each company's closest rivals, recent headlines and the next earnings date.",
+    tags: ["Yahoo Finance", "SEC EDGAR", "News headlines"],
   },
   {
     title: "Claude writes the brief to a strict format",
@@ -55,7 +55,7 @@ const DECISIONS = [
   },
   {
     title: "Free data first",
-    body: "Prices come from Nasdaq and company numbers from SEC filings, with a paid provider only as a fallback. Adding a reader or a stock adds no data cost, so the free product can grow.",
+    body: "Prices come from Yahoo Finance and company numbers from SEC filings, with Nasdaq and a paid provider only as fallbacks. Adding a reader or a stock adds no data cost, so the free product can grow.",
   },
   {
     title: "Guardrails run before the model",
@@ -84,7 +84,7 @@ const STACK: Array<[string, string]> = [
   ["AI", "Claude API with structured tool calls"],
   ["Email", "Amazon SES with SNS delivery events"],
   ["Hosting", "Vercel with cron jobs and cached pages"],
-  ["Data", "Nasdaq, SEC EDGAR, news headlines"],
+  ["Data", "Yahoo Finance, SEC EDGAR, news headlines"],
   ["Analytics", "PostHog and Google Analytics"],
   ["Search", "Sitemap, structured data, IndexNow"],
 ];

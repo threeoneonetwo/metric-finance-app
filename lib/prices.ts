@@ -1,7 +1,8 @@
-// Daily closing prices from Nasdaq's free price history (no key, no limit), used for the price charts and the homepage
+// Daily closing prices from Yahoo's free chart service (Nasdaq's price history as a fallback), used for the price charts and the homepage
 // "biggest moves" strip. Each stock's history is cached for a few hours, so pages and crawlers don't refetch it.
 import { unstable_cache } from "next/cache";
 import { newYorkAfterClose, todaysClose } from "@/lib/nasdaq-close";
+import { yahooDays } from "@/lib/yahoo";
 
 /** One trading day's close. */
 export type DailyClose = { date: string; close: number };
@@ -42,8 +43,14 @@ async function fetchHistory(symbol: string, assetclass: "stocks" | "etf", days: 
     .slice(-days);
 }
 
-// Stocks first, then funds (SPY, QQQ). An empty answer means Nasdaq has nothing; a network failure throws so it isn't cached.
+// Yahoo first (it answers for stocks and funds alike), then Nasdaq: stocks, then funds (SPY, QQQ). An empty answer means
+// the symbol has no prices; a network failure throws so it isn't cached.
 async function load(symbol: string, days: number): Promise<DailyClose[]> {
+  const yahoo = await yahooDays(symbol, days + 10);
+  if (yahoo) {
+    const now = newYorkNow();
+    return yahoo.days.filter((day) => !(now.trading && day.date === now.date)).map(({ date, close }) => ({ date, close })).slice(-days);
+  }
   const stocks = await fetchHistory(symbol, "stocks", days);
   if (stocks.length >= 2) return stocks;
   const funds = await fetchHistory(symbol, "etf", days).catch(() => []);
@@ -55,7 +62,7 @@ const cached = unstable_cache(load, ["price-history-v1"], { revalidate: 3 * 60 *
 // being rebuilt every few hours, which counts against Vercel's free plan.
 const cachedDaily = unstable_cache(load, ["price-history-daily-v1"], { revalidate: 24 * 60 * 60 });
 
-/** About `days` trading days of closes, oldest first. Empty when Nasdaq can't answer. */
+/** About `days` trading days of closes, oldest first. Empty when no source can answer. */
 export async function getPriceHistory(symbol: string, days = 30, options: { daily?: boolean } = {}): Promise<DailyClose[]> {
   try {
     return await (options.daily ? cachedDaily : cached)(symbol.toUpperCase(), days);

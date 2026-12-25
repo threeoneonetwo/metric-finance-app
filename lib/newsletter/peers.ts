@@ -1,10 +1,10 @@
 // Picks the companies a stock competes with and gathers how they did, so the brief can say whether a move was this one
 // company or its whole industry, and how its business compares. Peers come from our local profile list (same industry,
-// biggest first); their prices come from Nasdaq's free quotes and their numbers from SEC filings, so no market data calls.
+// biggest first); their prices come from free quotes and their numbers from SEC filings, so no market data calls.
 import profiles from "@/data/stock-profiles.json";
 import { resolveStock } from "@/lib/stock-lookup";
 import { getFundamentals } from "./fundamentals";
-import { nasdaqSnapshot } from "./market-data";
+import { freeSnapshot } from "./market-data";
 
 type Profile = { sector?: string; industry?: string; cap?: number };
 const PROFILES = profiles as Record<string, Profile>;
@@ -56,11 +56,11 @@ export function pickPeers(ticker: string, count = 3): string[] {
 }
 
 // Quotes and numbers are shared across every stock in one run, so a peer that several readers' stocks share is fetched once.
-const quoteCache = new Map<string, Promise<Awaited<ReturnType<typeof nasdaqSnapshot>>>>();
+const quoteCache = new Map<string, Promise<Awaited<ReturnType<typeof freeSnapshot>>>>();
 function quote(ticker: string) {
   let pending = quoteCache.get(ticker);
   if (!pending) {
-    pending = nasdaqSnapshot(ticker).catch(() => null);
+    pending = freeSnapshot(ticker).catch(() => null);
     quoteCache.set(ticker, pending);
     // Prices go stale, so forget them after ten minutes.
     setTimeout(() => quoteCache.delete(ticker), 10 * 60 * 1000).unref?.();
