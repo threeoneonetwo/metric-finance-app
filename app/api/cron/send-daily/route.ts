@@ -49,11 +49,15 @@ export async function GET(request: Request) {
 
   const allTickers = Array.from(new Set(subscribers.flatMap((subscriber) => subscriber.tickers)));
   const facts = await gatherBriefFacts(allTickers);
+  // A stock without a price is left out of its readers' briefs, so say so loudly instead of dropping it in silence.
+  const missingPrices = allTickers.filter((ticker) => !facts.tickers.has(ticker));
+  if (missingPrices.length > 0) console.error(`send-daily: no price for ${missingPrices.join(", ")}`);
   const baseUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://metricfinance.app";
   const cache: BriefCache = new Map();
 
   const sentIds: string[] = [];
   let noBrief = 0;
+  let noData = 0;
 
   // A few at a time keeps the run inside the time limit without hammering the APIs.
   const queue = [...subscribers];
@@ -63,6 +67,7 @@ export async function GET(request: Request) {
         const result = await sendDigestToSubscriber({ subscriber, facts, baseUrl, cache });
         if (result.sent) sentIds.push(subscriber.id);
         else if (result.reason === "no-brief") noBrief += 1;
+        else if (result.reason === "no-data") noData += 1;
       } catch (error) {
         console.error("send-daily: failed for one subscriber", error);
       }
@@ -72,6 +77,7 @@ export async function GET(request: Request) {
 
   // No email to the owner here any more (they asked to stop the alerts). Failures still show in the Vercel logs and in PostHog as no_brief on daily_send_run.
   if (noBrief > 0) console.error(`send-daily: ${noBrief} of ${subscribers.length} briefs could not be written`);
+  if (noData > 0) console.error(`send-daily: ${noData} of ${subscribers.length} readers got no brief because none of their stocks had a price`);
 
   await markSubscribersSent(sentIds);
 
@@ -85,6 +91,8 @@ export async function GET(request: Request) {
       sent: sentIds.length,
       failed: subscribers.length - sentIds.length,
       no_brief: noBrief,
+      no_data: noData,
+      missing_prices: missingPrices.length,
     },
   });
 

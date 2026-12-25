@@ -2,7 +2,7 @@
 // It is the homepage hero and sits on every /why stock page without explainers yet. No signup needed.
 //
 // Where the facts come from (all free, so it never touches the paid market data allowance the 5 PM brief needs):
-// - Daily closes from Nasdaq's public price history (the paid provider is only a fallback).
+// - Daily closes from Yahoo's public chart service (Nasdaq's price history, then the paid provider, as fallbacks).
 // - The S&P 500 move from the same history for SPY, a fund that tracks it.
 // - Sector and industry from our local profile list, headlines from Google News.
 //
@@ -15,6 +15,7 @@ import { hitRateLimit } from "@/db/rate-limit";
 import { saveWhyPage } from "@/db/why";
 import { resolveStock } from "@/lib/stock-lookup";
 import { todaysClose } from "@/lib/nasdaq-close";
+import { yahooDays } from "@/lib/yahoo";
 
 const ANTHROPIC_URL = "https://api.anthropic.com/v1/messages";
 const MODEL = process.env.INSTANT_MODEL ?? process.env.CLAUDE_MODEL ?? "claude-haiku-4-5";
@@ -95,8 +96,12 @@ function toSession(rows: { date: string; close: number | null; high?: number | n
   };
 }
 
-// The last finished session for a stock or fund, from Nasdaq's free price history, falling back to the paid provider.
+// The last finished session for a stock or fund, from Yahoo, falling back to Nasdaq's free price history and
+// then the paid provider.
 async function lastSession(symbol: string, assetclass: "stocks" | "etf"): Promise<Session | null> {
+  const yahoo = await yahooDays(symbol, 14);
+  const yahooSession = yahoo ? toSession([...yahoo.days].reverse()) : null;
+  if (yahooSession) return yahooSession;
   const from = new Date(Date.now() - 14 * 86400000).toISOString().slice(0, 10);
   try {
     const response = await fetch(`https://api.nasdaq.com/api/quote/${encodeURIComponent(symbol)}/historical?assetclass=${assetclass}&fromdate=${from}&limit=10`, {
@@ -292,7 +297,7 @@ const cached = unstable_cache(build, ["instant-explainer-v3"], { revalidate: 60 
 export async function getInstantExplainer(symbol: string) {
   const stock = resolveStock(symbol);
   if (!stock) throw new InstantError("unknown_stock");
-  // Finding the latest session is free (Nasdaq), so it runs every time and decides which cached answer to use.
+  // Finding the latest session is free, so it runs every time and decides which cached answer to use.
   const session = await lastSession(stock.symbol, "stocks");
   if (!session) throw new InstantError("no_data");
   const explainer = await cached(stock.symbol, session.date);

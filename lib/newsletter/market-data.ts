@@ -1,5 +1,6 @@
 import profiles from "@/data/stock-profiles.json";
 import { resolveStock } from "@/lib/stock-lookup";
+import { yahooDays } from "@/lib/yahoo";
 
 const FMP_BASE_URL = "https://financialmodelingprep.com/stable";
 const NASDAQ_BASE_URL = "https://api.nasdaq.com/api/quote";
@@ -32,10 +33,32 @@ const toNumber = (value: unknown) => {
 };
 
 /**
- * Quotes come from Nasdaq's public quote service: no key and no daily limit, so the brief can grow without hitting the
- * paid provider's small daily allowance. Funds are tried as "etf" when the stock lookup has nothing.
+ * A free quote: Yahoo first, then Nasdaq. Neither needs a key or has a small daily limit, so the brief can grow without
+ * hitting the paid provider's allowance.
  */
-export async function nasdaqSnapshot(ticker: string): Promise<TickerSnapshot | null> {
+export async function freeSnapshot(ticker: string): Promise<TickerSnapshot | null> {
+  return (await yahooSnapshot(ticker)) ?? (await nasdaqSnapshot(ticker));
+}
+
+// The newest trading day against the one before it. After 4 PM ET the newest day's close is the official close.
+async function yahooSnapshot(ticker: string): Promise<TickerSnapshot | null> {
+  const answer = await yahooDays(ticker, 14);
+  const [before, last] = answer?.days.slice(-2) ?? [];
+  if (!before || !last) return null;
+  return {
+    ticker,
+    companyName: resolveStock(ticker)?.name || answer?.name || ticker,
+    price: last.close,
+    dayChangePercent: ((last.close - before.close) / before.close) * 100,
+    dayHigh: last.high,
+    dayLow: last.low,
+    volume: last.volume,
+    marketCap: (profiles as Record<string, { cap?: number }>)[ticker]?.cap ?? null,
+  };
+}
+
+// Funds are tried as "etf" when the stock lookup has nothing.
+async function nasdaqSnapshot(ticker: string): Promise<TickerSnapshot | null> {
   return (await nasdaqQuote(ticker, "stocks")) ?? (await nasdaqQuote(ticker, "etf"));
 }
 
@@ -73,11 +96,11 @@ async function nasdaqQuote(ticker: string, assetclass: "stocks" | "etf"): Promis
   }
 }
 
-/** Today's quote for each stock: Nasdaq first, the paid provider only for anything Nasdaq can't answer. */
+/** Today's quote for each stock: the free sources first, the paid provider only for anything they can't answer. */
 export async function getTickerSnapshots(tickers: string[]): Promise<Map<string, TickerSnapshot>> {
   const snapshots = new Map<string, TickerSnapshot>();
   const unique = Array.from(new Set(tickers.map((ticker) => ticker.trim().toUpperCase())));
-  const results = await Promise.all(unique.map(async (ticker) => (await nasdaqSnapshot(ticker)) ?? (await fmpSnapshot(ticker))));
+  const results = await Promise.all(unique.map(async (ticker) => (await freeSnapshot(ticker)) ?? (await fmpSnapshot(ticker))));
   for (const snapshot of results) {
     if (snapshot) snapshots.set(snapshot.ticker, snapshot);
   }

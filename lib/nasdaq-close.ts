@@ -1,3 +1,5 @@
+import { yahooDays } from "@/lib/yahoo";
+
 // Nasdaq's free price history adds the day's row hours after the close (it still ended at the previous session at 5:40 PM
 // ET on December 14 2026), so anything that wants "the last close" right after 4 PM ET reads today's closing price from
 // the live quote instead. The 4 PM price sits in the quote marked "Closed at <date>"; the other one is the after hours trade.
@@ -19,8 +21,10 @@ export function newYorkAfterClose(now = new Date()) {
   return { date: `${parts.year}-${parts.month}-${parts.day}`, afterClose: !weekend && minutes >= 960 };
 }
 
-/** Today's regular session close for a stock or fund, or null when Nasdaq's quote is not a close from that date. */
+/** Today's regular session close for a stock or fund, or null when there is no close from that date. Yahoo first, then Nasdaq. */
 export async function todaysClose(symbol: string, assetclass: "stocks" | "etf", date: string): Promise<number | null> {
+  const yahoo = await yahooDays(symbol, 14);
+  if (yahoo && yahoo.days.length > 0) return yahoo.days.find((day) => day.date === date)?.close ?? null;
   try {
     const response = await fetch(`https://api.nasdaq.com/api/quote/${encodeURIComponent(symbol)}/info?assetclass=${assetclass}`, {
       cache: "no-store",
