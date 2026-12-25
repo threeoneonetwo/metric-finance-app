@@ -1,5 +1,5 @@
 // Daily prices from Yahoo Finance's public chart service (no key). It is the first source for every price on the site
-// since December 2026, when Nasdaq's free service began timing out on every request from Vercel. Nasdaq and the paid
+// since December 2026, when Nasdaq's free service began timing out on live requests from Vercel. Nasdaq and the paid
 // provider are still behind it as fallbacks. Yahoo's service is unofficial, so callers must cope with it going away.
 
 /** One trading day, oldest first in a list. The newest row can be a day that is still trading. */
