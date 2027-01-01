@@ -9,8 +9,8 @@ import { sendDigestToSubscriber } from "@/lib/newsletter/send-digest";
 import { briefsPaused } from "@/lib/newsletter/paused";
 import { hasBriefWriterConfig } from "@/lib/newsletter/write-brief";
 
-// The first brief is written after the redirect, so confirming is instant; the writing itself can take a minute.
-export const maxDuration = 120;
+// The first brief is written after the redirect, so confirming is instant; the writing itself can take a minute, or three with a retry.
+export const maxDuration = 300;
 
 // Email security scanners prefetch links, so GET only shows a confirm button page; the POST does the work.
 export async function GET(request: Request) {
