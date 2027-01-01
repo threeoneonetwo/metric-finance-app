@@ -4,7 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { BriefFrame } from "@/components/brief-frame";
 import { BriefAsk } from "@/components/brief-ask";
-import { withoutShareBlock } from "@/lib/newsletter/render-brief";
+import { forDisplay } from "@/lib/newsletter/render-brief";
 import { ShareCard } from "@/components/share-card";
 import { SpotGlow } from "@/components/spot-glow";
 import { RequestManageLink } from "@/components/request-manage-link";
@@ -89,7 +89,7 @@ export default async function BriefViewPage({ params, searchParams }: BriefViewP
             {briefing.tickers.map((ticker) => <li key={ticker}>{ticker}</li>)}
           </ul>
           <div className={styles.frameWrap}>
-            <BriefFrame html={withoutShareBlock(briefing.html)} title={`Metric Finance brief for ${date}`} />
+            <BriefFrame html={forDisplay(briefing.html)} title={`Metric Finance brief for ${date}`} />
           </div>
           <BriefAsk briefingId={briefing.id} tickers={briefing.tickers} starters={starters} creds={creds!} />
           <ShareCard page="brief" />
