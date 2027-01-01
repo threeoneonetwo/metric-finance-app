@@ -3,7 +3,7 @@
 // emailed link, and sends comparisons typed in the other order to their real address.
 import { NextResponse, type NextRequest } from "next/server";
 import { isValidManageLink } from "@/lib/manage-link";
-import { SESSION_COOKIE, createSessionValue, readSession, sessionCookie } from "@/lib/session";
+import { SESSION_COOKIE, createSessionValue, memberCookie, readSession, sessionCookie } from "@/lib/session";
 
 function hasValidLink(request: NextRequest) {
   const params = request.nextUrl.searchParams;
@@ -40,7 +40,10 @@ export function proxy(request: NextRequest) {
   const response = NextResponse.next();
   const token = hasValidLink(request) ?? session?.token;
   const value = token ? createSessionValue(token) : null;
-  if (value) response.cookies.set(sessionCookie(value));
+  if (value) {
+    response.cookies.set(sessionCookie(value));
+    response.cookies.set(memberCookie());
+  }
   return withOwnerFlag(request, response);
 }
 

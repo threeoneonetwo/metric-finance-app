@@ -1,4 +1,5 @@
 import { createHmac, timingSafeEqual } from "crypto";
+import { MEMBER_COOKIE } from "@/lib/member-cookie";
 
 // A device that opened a valid emailed link stays signed in, so the homepage can send members straight to their dashboard.
 export const SESSION_COOKIE = "mf_session";
@@ -41,4 +42,9 @@ export function sessionCookie(value: string) {
     path: "/",
     maxAge: SESSION_TTL_SECONDS,
   };
+}
+
+/** The harmless companion cookie the page menu can read, see lib/member-cookie.ts. */
+export function memberCookie() {
+  return { ...sessionCookie("1"), name: MEMBER_COOKIE, httpOnly: false };
 }

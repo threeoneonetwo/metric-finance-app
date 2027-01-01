@@ -3,6 +3,8 @@
 .eyebrow { display: inline-flex; align-items: center; gap: 10px; color: #8fa8fa; font-family: ui-monospace, Menlo, monospace; font-size: 12px; font-weight: 700; letter-spacing: .2em; text-transform: uppercase; }
 .eyebrow i { display: block; width: 8px; height: 8px; border-radius: 2px; background: #7aa2ff; }
 .title { margin: 16px 0 14px; color: #fff; font-size: clamp(28px, 7vw, 44px); font-weight: 800; line-height: 1.05; letter-spacing: -.045em; }
+/* Headlines over about 44 characters get a smaller size, so they stay short on phones. */
+.titleLong { font-size: 36px; line-height: 1.1; text-wrap: balance; }
 .tickers { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 28px; padding: 0; list-style: none; }
 .tickers li { padding: 5px 10px; border: 1px solid #222e4b; border-radius: 8px; color: #b3c9ff; font-family: ui-monospace, Menlo, monospace; font-size: 12px; font-weight: 700; }
 .frameWrap { overflow: hidden; border: 1px solid #1d2740; border-radius: 22px; background: #05070d; box-shadow: 0 30px 80px rgba(0, 0, 0, .45); }
@@ -28,6 +30,7 @@
   .shareButtons > * { flex: 1 1 calc(50% - 8px); }
   .main { padding: 36px 16px 64px; }
   .title { font-size: clamp(28px, 8vw, 36px); text-wrap: balance; }
+  .titleLong { font-size: 24px; letter-spacing: -.035em; }
   .frameWrap { border-radius: 18px; }
   .actions a { width: 100%; }
 }
@@ -123,7 +126,7 @@
 /* Loading skeleton for the brief page */
 .skel { border-radius: 14px; background: linear-gradient(100deg, rgba(255, 255, 255, .04) 30%, rgba(255, 255, 255, .11) 50%, rgba(255, 255, 255, .04) 70%); background-size: 200% 100%; animation: bvSkeleton 1.4s linear infinite; }
 .skelPill { width: 140px; height: 14px; margin-bottom: 20px; }
-.skelTitle { width: 60%; height: 44px; margin-bottom: 18px; }
+.skelTitle { width: 85%; height: 44px; margin-bottom: 18px; }
 .skelChips { display: flex; gap: 8px; margin-bottom: 28px; }
 .skelChips .skel { width: 58px; height: 28px; border-radius: 8px; }
 .skelFrame { height: 620px; border-radius: 22px; }

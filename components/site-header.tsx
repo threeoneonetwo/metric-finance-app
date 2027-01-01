@@ -3,11 +3,12 @@ import Link from "next/link";
 import { MetricWordmark } from "./metric-wordmark";
 import { HeaderSearch } from "./motion/header-search";
 import { MobileMenu } from "./motion/mobile-menu";
+import { AccountLink, DesktopLinks } from "./site-nav";
 
 type SiteHeaderProps = {
   fixed?: boolean;
   faqHref?: string;
-  // Shown on the landing page only, for people who were signed out.
+  // Shows "Sign in" to people who are signed out. Signed in readers always get "Dashboard" instead (site-nav.tsx).
   signIn?: boolean;
 };
 
@@ -29,28 +30,10 @@ export function SiteHeader({ fixed = false, faqHref = "/#faq", signIn = false }:
       </Link>
       <div className="flex items-center gap-2 lg:gap-3">
       <HeaderSearch />
-      <nav className="hidden min-w-0 items-center gap-6 lg:flex" style={{ fontFamily: "Arial, sans-serif" }} aria-label="Main navigation">
-        <Link href={faqHref} className="px-1 py-2 text-base font-medium text-[#a9b4cc] transition-colors hover:text-white">
-          FAQ
-        </Link>
-        {signIn && (
-          <Link
-            href="/manage?signin=1"
-            className="whitespace-nowrap rounded-xl border border-[#2b3a66] px-4 py-2 text-sm font-bold text-[#b3c9ff] transition hover:border-[#8fa8fa] hover:bg-[#8fa8fa]/10 hover:text-white"
-          >
-            Sign in
-          </Link>
-        )}
+      <nav className="hidden min-w-0 items-center gap-6 pl-2 lg:flex" style={{ fontFamily: "Arial, sans-serif" }} aria-label="Main navigation">
+        <DesktopLinks faqHref={faqHref} />
       </nav>
-      {signIn && (
-        <Link
-          href="/manage?signin=1"
-          className="flex h-9 items-center whitespace-nowrap rounded-lg border border-[#2b3a66] px-2.5 text-[13px] font-bold text-[#b3c9ff] transition hover:border-[#8fa8fa] hover:text-white lg:hidden"
-          style={{ fontFamily: "Arial, sans-serif" }}
-        >
-          Sign in
-        </Link>
-      )}
+      <AccountLink signIn={signIn} />
       <MobileMenu faqHref={faqHref} />
       </div>
       </div>

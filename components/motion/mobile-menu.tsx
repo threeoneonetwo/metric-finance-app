@@ -4,10 +4,13 @@
 // and shrinks back into it on close. The menu icon squashes as it swaps between the bars and the cross.
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { Menu, X } from "lucide-react";
+import { isCurrent, navLinks } from "../site-nav";
 import styles from "./motion.module.css";
 
 export function MobileMenu({ faqHref }: { faqHref: string }) {
+  const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const [toggled, setToggled] = useState(0);
   const [origin, setOrigin] = useState("calc(100% - 18px) -8px");
@@ -56,15 +59,19 @@ export function MobileMenu({ faqHref }: { faqHref: string }) {
         data-open={open}
         inert={!open}
         style={{ transformOrigin: origin }}
-        className={`${styles.menuPanel} absolute right-0 top-11 w-52 overflow-hidden rounded-2xl border border-[#24304d] bg-[#0f1526] p-2 shadow-2xl shadow-black/60`}
+        className={`${styles.menuPanel} absolute right-0 top-11 w-56 overflow-hidden rounded-2xl border border-[#24304d] bg-[#0f1526] p-2 shadow-2xl shadow-black/60`}
       >
-        <Link
-          href={faqHref}
-          onClick={() => setOpen(false)}
-          className="block rounded-xl px-4 py-3.5 text-base font-semibold text-white transition hover:bg-[#182238]"
-        >
-          FAQ
-        </Link>
+        {navLinks(faqHref).map(({ href, label }) => (
+          <Link
+            key={href}
+            href={href}
+            aria-current={isCurrent(pathname, href) ? "page" : undefined}
+            onClick={() => setOpen(false)}
+            className={`block rounded-xl px-4 py-3.5 text-base font-semibold text-white transition hover:bg-[#182238] ${isCurrent(pathname, href) ? "bg-[#182238]" : ""}`}
+          >
+            {label}
+          </Link>
+        ))}
       </nav>
     </div>
   );

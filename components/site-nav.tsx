@@ -1,0 +1,56 @@
+"use client";
+
+// The header links, shared by the desktop row and the phone menu, and the account button next to them: "Dashboard" on a
+// device that is signed in, "Sign in" everywhere else (where the page asks for it).
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useSyncExternalStore } from "react";
+import { MEMBER_COOKIE } from "@/lib/member-cookie";
+
+export const navLinks = (faqHref: string) => [
+  { href: "/why", label: "Why stocks moved" },
+  { href: "/brief", label: "Sample brief" },
+  { href: faqHref, label: "FAQ" },
+];
+
+/** True when the visitor is already on that page, so the link can be marked as current. */
+export const isCurrent = (pathname: string, href: string) => pathname === href || (href === "/why" && pathname.startsWith("/why/"));
+
+// Most pages are served from the cache, the same for everyone, so this is read in the browser after the page loads.
+const never = () => () => {};
+const isMember = () => document.cookie.split("; ").includes(`${MEMBER_COOKIE}=1`);
+
+export function DesktopLinks({ faqHref }: { faqHref: string }) {
+  const pathname = usePathname();
+  return navLinks(faqHref).map(({ href, label }) => {
+    const current = isCurrent(pathname, href);
+    return (
+      <Link
+        key={href}
+        href={href}
+        aria-current={current ? "page" : undefined}
+        className={`whitespace-nowrap px-1 py-2 text-base font-medium transition-colors hover:text-white ${current ? "text-white" : "text-[#a9b4cc]"}`}
+      >
+        {label}
+      </Link>
+    );
+  });
+}
+
+export function AccountLink({ signIn }: { signIn: boolean }) {
+  const pathname = usePathname();
+  const member = useSyncExternalStore(never, isMember, () => false);
+  // The dashboard doesn't need a button to itself, and pages without a sign in button only show one to members.
+  if (pathname === "/manage" || (!member && !signIn)) return null;
+  // The dashboard is personal, so it is not fetched ahead of time.
+  return (
+    <Link
+      href={member ? "/manage" : "/manage?signin=1"}
+      prefetch={member ? false : undefined}
+      className="flex h-9 items-center whitespace-nowrap rounded-lg border border-[#2b3a66] px-2.5 text-[13px] font-bold text-[#b3c9ff] transition hover:border-[#8fa8fa] hover:bg-[#8fa8fa]/10 hover:text-white lg:ml-2 lg:h-auto lg:rounded-xl lg:px-4 lg:py-2 lg:text-sm"
+      style={{ fontFamily: "Arial, sans-serif" }}
+    >
+      {member ? "Dashboard" : "Sign in"}
+    </Link>
+  );
+}

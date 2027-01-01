@@ -32,6 +32,17 @@ async function safe<T>(fallback: T, run: () => Promise<T>): Promise<T> {
 
 const toPage = (row: typeof whyPages.$inferSelect): WhyPage => ({ symbol: row.symbol, sessionDate: String(row.sessionDate).slice(0, 10), explainer: row.content as unknown as InstantExplainer });
 
+// Explainers written before January 2027 had to guess the year, so "the last day of 2024" can sit on a 2026 page. Corrected
+// after the cache, so the saved answers stay valid and nothing is read from the database again for it.
+const LAST_DAY = /\b(last (?:trading )?(?:day|session) of )20\d\d\b/gi;
+function withRightYear(page: WhyPage): WhyPage {
+  const explainer = { ...page.explainer };
+  for (const key of ["headline", "oneLiner", "whatHappened", "whyItMatters", "whatItDoesntProve"] as const) {
+    explainer[key] = explainer[key]?.replace(LAST_DAY, `$1${page.sessionDate.slice(0, 4)}`);
+  }
+  return { ...page, explainer };
+}
+
 /** Saves an explainer (the first one for a stock and session wins) and refreshes that stock, that day and the shared lists. */
 export async function saveWhyPage(explainer: InstantExplainer) {
   const db = getDb();
@@ -54,8 +65,8 @@ export async function saveWhyPage(explainer: InstantExplainer) {
 }
 
 /** One page, or null. */
-export const getWhyPage = (symbol: string, sessionDate: string) =>
-  unstable_cache(
+export async function getWhyPage(symbol: string, sessionDate: string) {
+  const page = await unstable_cache(
     async (): Promise<WhyPage | null> => {
       const db = getDb();
       if (!db) return null;
@@ -65,10 +76,12 @@ export const getWhyPage = (symbol: string, sessionDate: string) =>
     ["why-page-v2", symbol, sessionDate],
     { tags: [symbolTag(symbol)], revalidate: WEEK },
   )();
+  return page && withRightYear(page);
+}
 
 /** Every page for one stock, newest first. */
-export const listWhyPagesForSymbol = (symbol: string) =>
-  unstable_cache(
+export async function listWhyPagesForSymbol(symbol: string) {
+  const pages = await unstable_cache(
     async (): Promise<WhyPage[]> => {
       const db = getDb();
       if (!db) return [];
@@ -77,10 +90,12 @@ export const listWhyPagesForSymbol = (symbol: string) =>
     ["why-pages-symbol-v2", symbol],
     { tags: [symbolTag(symbol)], revalidate: WEEK },
   )();
+  return pages.map(withRightYear);
+}
 
 /** The newest pages for one trading day, across all stocks. */
-export const listWhyPagesForDay = (sessionDate: string, limit: number) =>
-  unstable_cache(
+export async function listWhyPagesForDay(sessionDate: string, limit: number) {
+  const pages = await unstable_cache(
     async (): Promise<WhyPage[]> => {
       const db = getDb();
       if (!db) return [];
@@ -89,9 +104,10 @@ export const listWhyPagesForDay = (sessionDate: string, limit: number) =>
     ["why-pages-day", sessionDate, String(limit)],
     { tags: [dayTag(sessionDate)], revalidate: WEEK },
   )();
+  return pages.map(withRightYear);
+}
 
-/** The newest pages across all stocks, newest session first. */
-export const listRecentWhyPages = unstable_cache(
+const recentWhyPages = unstable_cache(
   (limit: number) =>
     safe([] as WhyPage[], async () => {
       const db = getDb();
@@ -101,6 +117,9 @@ export const listRecentWhyPages = unstable_cache(
   ["why-pages-recent"],
   { tags: [WHY_TAG], revalidate: WEEK },
 );
+
+/** The newest pages across all stocks, newest session first. */
+export const listRecentWhyPages = async (limit: number) => (await recentWhyPages(limit)).map(withRightYear);
 
 export type WhyStats = { pages: number; stocks: number; days: number; firstDay: string | null };
 

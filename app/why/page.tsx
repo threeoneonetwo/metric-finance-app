@@ -3,11 +3,14 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { listRecentWhyPages } from "@/db/why";
 import { PageShell, SignupCta } from "@/components/page-shell";
-import { whyHref } from "@/components/why-card";
-import { longDate, percentText } from "@/lib/why";
+import { WhyMoves } from "@/components/why-moves";
+import { STOCKS } from "@/lib/stocks";
+import { longDate } from "@/lib/why";
 import styles from "@/components/page.module.css";
 
 export const revalidate = 3600;
+
+const WELL_KNOWN = new Set(STOCKS.map((stock) => stock.symbol));
 
 export const metadata: Metadata = {
   title: "Why Did These Stocks Move Today? Explained in Plain English | Metric Finance",
@@ -32,21 +35,20 @@ export default async function WhyHub() {
 
       {grouped.length === 0 && <p className={styles.lead}>The first explainers arrive after the next market close. Search any stock on the <Link href="/">homepage</Link> to make one now.</p>}
 
-      {grouped.map(([date, items]) => (
-        <section key={date}>
-          <h2 className={styles.groupTitle}>{longDate(date)}</h2>
-          <ul className={styles.cards}>
-            {items.map((item) => (
-              <li key={item.symbol}>
-                <Link href={whyHref(item.explainer)}>
-                  <strong>{item.symbol} · {percentText(item.explainer.changePercent)}</strong>
-                  <span>{item.explainer.headline}</span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </section>
-      ))}
+      {grouped.map(([date, items]) => {
+        // Companies most readers know come first; the day's wildest moves are often tiny companies nobody has heard of.
+        const known = items.filter((item) => WELL_KNOWN.has(item.symbol));
+        const others = items.filter((item) => !WELL_KNOWN.has(item.symbol));
+        return (
+          <section key={date}>
+            <h2 className={styles.groupTitle}>{longDate(date)}</h2>
+            {known.length > 0 && <h3 className={styles.sectorTitle}>Companies you know</h3>}
+            <WhyMoves items={known} />
+            {others.length > 0 && <h3 className={styles.sectorTitle}>{known.length > 0 ? "The day's biggest moves" : "Biggest moves"}</h3>}
+            <WhyMoves items={others} />
+          </section>
+        );
+      })}
 
       <SignupCta title="Get your own stocks explained every day" body="Pick up to five stocks and every trading day at 5 PM ET we explain what moved and why. Free." />
     </PageShell>

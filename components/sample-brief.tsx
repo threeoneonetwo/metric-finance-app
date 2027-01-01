@@ -5,6 +5,7 @@ import { SiteFooter } from "./site-footer";
 import { SiteHeader } from "./site-header";
 import { SpotGlow } from "./spot-glow";
 import styles from "./sample-brief.module.css";
+import { resolveStock } from "@/lib/stock-lookup";
 import { SHOWCASE_LEAD, SHOWCASE_STORY_TITLE, SHOWCASE_SUBJECT, SHOWCASE_SUMMARY, SHOWCASE_WATCHLIST } from "@/lib/sample-brief-data";
 
 const SHOWCASE_REST = [
@@ -54,7 +55,7 @@ export function SampleBrief() {
           </div>
           <div className={styles.mailMeta}>
             <div className={styles.mailFrom}><strong>Today&apos;s brief</strong><span>Posted at 5:00 PM ET</span></div>
-            <div className={styles.mailSubject}>{SHOWCASE_SUBJECT}</div>
+            <h2 className={styles.mailSubject}>{SHOWCASE_SUBJECT}</h2>
           </div>
           <div className={styles.mailBody}>
             <div className={styles.mailSection}>
@@ -73,79 +74,74 @@ export function SampleBrief() {
               ))}
             </div>
 
-            <div className={styles.mailSection}>
-              <div className={styles.mailLabel}>The one change worth understanding</div>
-              <h3 className={styles.mailStoryTitle}>{SHOWCASE_STORY_TITLE}</h3>
-              {SHOWCASE_LEAD.map(([lead, text]) => (
-                <p className={styles.mailStory} key={lead}><strong>{lead}</strong> {text}</p>
-              ))}
-            </div>
-
-            <div className={styles.mailSection}>
-              <div className={styles.mailLabel}>The rest of your stocks</div>
-              {SHOWCASE_REST.map((row) => (
-                <div className={styles.mailRest} key={row.ticker}>
-                  <div className={styles.mailRestTop}>
-                    <span className={styles.mailTicker}>{row.ticker}</span>
-                    <span className={row.up ? styles.mailUp : styles.mailDown}>{row.change}</span>
+            {/* Everything about one stock sits together, biggest story first, the same as the real brief (lib/newsletter/by-stock.ts). */}
+            {SHOWCASE_WATCHLIST.map(({ ticker, change, up }) => {
+              const text = SHOWCASE_REST.find((row) => row.ticker === ticker)?.text;
+              const business = SHOWCASE_BUSINESS.find((row) => row.ticker === ticker);
+              const rivals = SHOWCASE_RIVALS.find((row) => row.ticker === ticker);
+              return (
+                <section className={styles.mailSection} key={ticker} aria-label={ticker}>
+                  <div className={styles.mailStock}>
+                    <h3>{ticker}</h3>
+                    <span className={styles.mailCompany}>{resolveStock(ticker)?.name}</span>
+                    <span className={up ? styles.mailUp : styles.mailDown}>{change}</span>
                   </div>
-                  <p>{row.text}</p>
-                </div>
-              ))}
-            </div>
-
-            {/* The business behind each stock: the latest quarterly numbers in plain words. */}
-            <div className={styles.mailSection}>
-              <div className={styles.mailLabel}>The business behind your stocks</div>
-              <div className={styles.mailTableWrap}>
-              <table className={styles.mailTable}>
-                <colgroup>{[13, 19, 14, 16, 19, 19].map((width, index) => <col key={index} style={{ width: `${width}%` }} />)}</colgroup>
-                <thead><tr><th scope="col">Stock</th>{SHOWCASE_BUSINESS[0].stats.map(([name]) => <th scope="col" key={name}>{name}</th>)}</tr></thead>
-                <tbody>
-                  {SHOWCASE_BUSINESS.map((row) => (
-                    <tr key={row.ticker} className={styles.mailSelf}>
-                      <th scope="row">{row.ticker}</th>
-                      {row.stats.map(([name, value]) => <td key={name}>{value}</td>)}
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-              </div>
-              {SHOWCASE_BUSINESS.map((row) => (
-                <div className={styles.mailReading} key={row.ticker}>
-                  <div className={styles.mailRestTop}>
-                    <span className={styles.mailTicker}>{row.ticker}</span>
-                    <span className={styles.mailPeriod}>{row.period}</span>
-                  </div>
-                  <p>{row.text}</p>
-                </div>
-              ))}
-              <p className={styles.mailNote}>From each company&apos;s latest quarterly report filed with the SEC. Profit margin is profit as a share of sales.</p>
-            </div>
-
-            {/* How each stock stacks up against its biggest rivals. */}
-            <div className={styles.mailSection}>
-              <div className={styles.mailLabel}>How they stack up against rivals</div>
-              {SHOWCASE_RIVALS.map((group) => (
-                <div className={styles.mailReading} key={group.ticker}>
-                  <table className={styles.mailTable}>
-                    <colgroup><col style={{ width: "25%" }} /></colgroup>
-                    <thead><tr><th scope="col">Stock</th><th scope="col">Today</th><th scope="col">Sales growth</th><th scope="col">Margin</th></tr></thead>
-                    <tbody>
-                      {group.rows.map(([ticker, change, up, growth, margin]) => (
-                        <tr key={ticker} className={ticker === group.ticker ? styles.mailSelf : undefined}>
-                          <th scope="row">{ticker}</th>
-                          <td className={up ? styles.mailUp : styles.mailDown}>{change}</td>
-                          <td>{growth}</td>
-                          <td>{margin}</td>
-                        </tr>
+                  {text ? <p className={styles.mailStory}>{text}</p> : (
+                    <>
+                      <div className={styles.mailLabel}>The one change worth understanding</div>
+                      <h4 className={styles.mailStoryTitle}>{SHOWCASE_STORY_TITLE}</h4>
+                      {SHOWCASE_LEAD.map(([lead, words]) => (
+                        <p className={styles.mailStory} key={lead}><strong>{lead}</strong> {words}</p>
                       ))}
-                    </tbody>
-                  </table>
-                  <p>{group.text}</p>
-                </div>
-              ))}
-              <p className={styles.mailNote}>Rivals are the biggest listed companies in the same industry.</p>
+                    </>
+                  )}
+
+                  {business && (
+                    <div className={styles.mailPart}>
+                      <h4>The business</h4>
+                      <div className={styles.mailTableWrap}>
+                        <table className={styles.mailTable}>
+                          <colgroup>{[13, 19, 14, 16, 19, 19].map((width, index) => <col key={index} style={{ width: `${width}%` }} />)}</colgroup>
+                          <thead><tr><th scope="col">Stock</th>{business.stats.map(([name]) => <th scope="col" key={name}>{name}</th>)}</tr></thead>
+                          <tbody>
+                            <tr className={styles.mailSelf}>
+                              <th scope="row">{ticker}</th>
+                              {business.stats.map(([name, value]) => <td key={name}>{value}</td>)}
+                            </tr>
+                          </tbody>
+                        </table>
+                      </div>
+                      <span className={styles.mailPeriod}>{business.period}</span>
+                      <p>{business.text}</p>
+                    </div>
+                  )}
+
+                  {rivals && (
+                    <div className={styles.mailPart}>
+                      <h4>Against its rivals</h4>
+                      <table className={styles.mailTable}>
+                        <colgroup><col style={{ width: "25%" }} /></colgroup>
+                        <thead><tr><th scope="col">Stock</th><th scope="col">Today</th><th scope="col">Sales growth</th><th scope="col">Margin</th></tr></thead>
+                        <tbody>
+                          {rivals.rows.map(([rival, move, rose, growth, margin]) => (
+                            <tr key={rival} className={rival === ticker ? styles.mailSelf : undefined}>
+                              <th scope="row">{rival}</th>
+                              <td className={rose ? styles.mailUp : styles.mailDown}>{move}</td>
+                              <td>{growth}</td>
+                              <td>{margin}</td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                      <p>{rivals.text}</p>
+                    </div>
+                  )}
+                </section>
+              );
+            })}
+
+            <div className={styles.mailSection}>
+              <p className={styles.mailNote}>Company numbers are from each company&apos;s latest quarterly report filed with the SEC. Profit margin is profit as a share of sales. Rivals are the biggest listed companies in the same industry.</p>
             </div>
 
             <div className={`${styles.mailSection} ${styles.mailIdea}`}>

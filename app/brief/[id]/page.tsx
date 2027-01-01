@@ -4,6 +4,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { BriefFrame } from "@/components/brief-frame";
 import { BriefAsk } from "@/components/brief-ask";
+import { briefTitle } from "@/lib/newsletter/brief-title";
+import { byStock } from "@/lib/newsletter/by-stock";
 import { forDisplay } from "@/lib/newsletter/render-brief";
 import { ShareCard } from "@/components/share-card";
 import { SpotGlow } from "@/components/spot-glow";
@@ -74,6 +76,8 @@ export default async function BriefViewPage({ params, searchParams }: BriefViewP
     month: "short",
     day: "numeric",
   }).format(briefing.sentAt);
+  // The same headline as on the dashboard card, so readers land on what they clicked.
+  const headline = briefTitle(briefing.html, briefing.sentAt);
   const dashboard = `/manage?${new URLSearchParams(creds!)}`;
   const starters = starterQuestions(briefing.tickers, briefing.facts);
 
@@ -83,13 +87,13 @@ export default async function BriefViewPage({ params, searchParams }: BriefViewP
         {isInternalEmail(subscriber.email) && <OwnerMark />}
         <SiteHeader />
         <SpotGlow className={styles.main}>
-          <span className={styles.eyebrow}><i /> Your daily brief</span>
-          <h1 className={styles.title}>{date}</h1>
+          <span className={styles.eyebrow}><i /> {date}</span>
+          <h1 className={`${styles.title} ${headline.length > 44 ? styles.titleLong : ""}`}>{headline}</h1>
           <ul className={styles.tickers} aria-label="Stocks in this brief">
             {briefing.tickers.map((ticker) => <li key={ticker}>{ticker}</li>)}
           </ul>
           <div className={styles.frameWrap}>
-            <BriefFrame html={forDisplay(briefing.html)} title={`Metric Finance brief for ${date}`} />
+            <BriefFrame html={byStock(forDisplay(briefing.html))} title={`Metric Finance brief for ${date}`} />
           </div>
           <BriefAsk briefingId={briefing.id} tickers={briefing.tickers} starters={starters} creds={creds!} />
           <ShareCard page="brief" />

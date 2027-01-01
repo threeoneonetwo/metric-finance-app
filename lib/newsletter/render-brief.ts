@@ -2,9 +2,9 @@ import type { BriefFacts } from "./brief-data";
 import type { Brief } from "./brief-schema";
 import { symbols } from "@/lib/symbols";
 
-const esc = (value: string) => value.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
-const FONT = "Arial,Helvetica,sans-serif";
-const MONO = "ui-monospace,Menlo,Consolas,monospace";
+export const esc = (value: string) => value.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+export const FONT = "Arial,Helvetica,sans-serif";
+export const MONO = "ui-monospace,Menlo,Consolas,monospace";
 
 function move(changePercent: number | null) {
   if (changePercent === null) return { label: "n/a", color: "#8798b4" };
@@ -38,10 +38,10 @@ function dateLine(asOf: string) {
   return new Intl.DateTimeFormat("en-US", { timeZone: "America/New_York", weekday: "long", month: "short", day: "numeric" }).format(new Date(asOf));
 }
 
-const label = (text: string) =>
+export const label = (text: string) =>
   `<p style="margin:0 0 12px;font-family:${MONO};font-size:11px;line-height:16px;font-weight:bold;letter-spacing:1.6px;text-transform:uppercase;color:#6fe0dd;">${esc(text)}</p>`;
 
-const section = (inner: string) =>
+export const section = (inner: string) =>
   `<tr><td style="padding:24px 0;border-bottom:1px solid #161f35;">${inner}</td></tr>`;
 
 // ---- Number tables. Real tables with fixed column widths, so the columns line up from one stock to the next.
@@ -49,8 +49,9 @@ const section = (inner: string) =>
 type Cell = { text: string; color?: string };
 type Row = { cells: Cell[]; strong?: boolean };
 
-// Small screens get slightly smaller figures, so six columns fit on a phone. Below about 360px the table scrolls sideways.
-const TABLE_CSS = `<style>@media (max-width:460px){.mf-num,.mf-head{font-size:12px !important;letter-spacing:0 !important}.mf-num:not(:first-child),.mf-head:not(:first-child){padding-left:4px !important}}</style>`;
+// Small screens get slightly smaller figures, so six columns fit on a phone. Below about 360px the table scrolls
+// sideways on its own; the fixed layout stops it from stretching the whole brief.
+const TABLE_CSS = `<style>body>table,table[style*="max-width:560px"]{table-layout:fixed}@media (max-width:460px){.mf-num,.mf-head{font-size:12px !important;letter-spacing:0 !important}.mf-num:not(:first-child),.mf-head:not(:first-child){padding-left:4px !important}}</style>`;
 
 // The first column names the stock; every other column is a right aligned number. Text must already be escaped.
 // Widths are percentages, one per column.
@@ -76,7 +77,8 @@ function numberTable(head: string[], rows: Row[], widths: number[]) {
 }
 
 // One table for every stock's latest report, then the plain words reading of each. Text must already be escaped.
-function businessBlock(rows: Array<{ ticker: string; period: string; stats: string[]; note: string }>) {
+// `single` is for a block about one stock, where naming it again above the reading would only repeat the heading.
+export function businessBlock(rows: Array<{ ticker: string; period: string; stats: string[]; note: string }>, { single = false } = {}) {
   const table = numberTable(
     ["Stock", "Sales", "vs a year ago", "Profit margin", "Cash", "Debt"],
     rows.map((row) => ({ strong: true, cells: [row.ticker, ...row.stats].map((text) => ({ text })) })),
@@ -84,8 +86,8 @@ function businessBlock(rows: Array<{ ticker: string; period: string; stats: stri
   );
   const notes = rows
     .map((row) => `<div style="padding:14px 0 0;">
-        <span style="font-family:${MONO};font-size:14px;font-weight:bold;color:#ffffff;">${row.ticker}</span>
-        <span style="font-family:${FONT};font-size:12px;color:#9aa6c0;padding-left:8px;">${row.period}</span>
+        ${single ? "" : `<span style="font-family:${MONO};font-size:14px;font-weight:bold;color:#ffffff;">${row.ticker}</span>`}
+        <span style="font-family:${FONT};font-size:12px;color:#9aa6c0;padding-left:${single ? 0 : 8}px;">${row.period}</span>
         <p style="margin:4px 0 0;font-family:${FONT};font-size:14px;line-height:22px;color:#b6b8be;">${row.note}</p>
       </div>`)
     .join("");

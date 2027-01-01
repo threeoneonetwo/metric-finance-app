@@ -7,12 +7,13 @@ import { notFound } from "next/navigation";
 import { getWhyPage, listWhyPagesForDay, listWhyPagesForSymbol } from "@/db/why";
 import { PageShell, SignupCta, SITE } from "@/components/page-shell";
 import { WhyCard, whyHref } from "@/components/why-card";
+import { WhyMoves } from "@/components/why-moves";
 import { PriceChart } from "@/components/price-chart";
 import { ShareCard } from "@/components/share-card";
 import { HelpfulHeart } from "@/components/motion/helpful-heart";
 import { getPriceHistory } from "@/lib/prices";
 import { findStock } from "@/lib/stock-entry";
-import { direction, isSessionDate, longDate, percentText } from "@/lib/why";
+import { direction, isSessionDate, longDate } from "@/lib/why";
 import styles from "@/components/page.module.css";
 
 type Props = { params: Promise<{ symbol: string; date: string }> };
@@ -83,52 +84,39 @@ export default async function WhyPage({ params }: Props) {
       <span className={styles.eyebrow}>{entry.stock.exchange}: {entry.stock.symbol} · {explainer.sessionLabel}</span>
       <h1 className={styles.h1}>{title}</h1>
 
-      <WhyCard explainer={explainer} title="h2" />
-      <HelpfulHeart symbol={entry.stock.symbol} date={page.sessionDate} from="why_page" />
-      <PriceChart
-        symbol={entry.stock.symbol}
-        history={window}
-        focusDate={page.sessionDate}
-        title={`${entry.stock.symbol} around ${explainer.sessionLabel}`}
-        marks={new Map(history.map((item) => [item.sessionDate, whyHref(item)]))}
-      />
+      <div className={styles.reading}>
+        <div>
+          <WhyCard explainer={explainer} title="h2" />
+          <HelpfulHeart symbol={entry.stock.symbol} date={page.sessionDate} from="why_page" />
+          <PriceChart
+            symbol={entry.stock.symbol}
+            history={window}
+            focusDate={page.sessionDate}
+            title={`${entry.stock.symbol} around ${explainer.sessionLabel}`}
+            marks={new Map(history.map((item) => [item.sessionDate, whyHref(item)]))}
+          />
+        </div>
+        <aside>
+          <ShareCard page="why" path={whyHref(explainer)} headline={explainer.headline} symbol={entry.stock.symbol} />
 
-      <ShareCard page="why" path={whyHref(explainer)} headline={explainer.headline} symbol={entry.stock.symbol} />
-
-      <SignupCta
-        title={`Get ${entry.stock.symbol} explained like this every trading day`}
-        body="Pick up to five stocks and every trading day at 5 PM ET we explain what moved and why, in plain words. Free."
-      />
+          <SignupCta
+            title={`Get ${entry.stock.symbol} explained like this every trading day`}
+            body="Pick up to five stocks and every trading day at 5 PM ET we explain what moved and why, in plain words. Free."
+          />
+        </aside>
+      </div>
 
       {earlier.length > 0 && (
         <section>
           <h2 className={styles.groupTitle}>Earlier {entry.stock.symbol} moves</h2>
-          <ul className={styles.cards}>
-            {earlier.map((item) => (
-              <li key={item.sessionDate}>
-                <Link href={whyHref(item.explainer)}>
-                  <strong>{longDate(item.sessionDate)} · {percentText(item.explainer.changePercent)}</strong>
-                  <span>{item.explainer.headline}</span>
-                </Link>
-              </li>
-            ))}
-          </ul>
+          <WhyMoves items={earlier} by="date" />
         </section>
       )}
 
       {sameDay.length > 0 && (
         <section>
           <h2 className={styles.groupTitle}>Other stocks on {explainer.sessionLabel}</h2>
-          <ul className={styles.cards}>
-            {sameDay.map((item) => (
-              <li key={item.symbol}>
-                <Link href={whyHref(item.explainer)}>
-                  <strong>{item.symbol} · {percentText(item.explainer.changePercent)}</strong>
-                  <span>{item.explainer.headline}</span>
-                </Link>
-              </li>
-            ))}
-          </ul>
+          <WhyMoves items={sameDay} />
         </section>
       )}
 
