@@ -6,9 +6,9 @@ import { notFound } from "next/navigation";
 import { listWhyPagesForSymbol } from "@/db/why";
 import { InstantExplainer } from "@/components/instant-explainer";
 import { PageShell, SignupCta } from "@/components/page-shell";
-import { WhyCard, whyHref } from "@/components/why-card";
+import { WhyCard } from "@/components/why-card";
+import { WhyMoves } from "@/components/why-moves";
 import { findStock } from "@/lib/stock-entry";
-import { longDate, percentText } from "@/lib/why";
 import styles from "@/components/page.module.css";
 
 type Props = { params: Promise<{ symbol: string }> };
@@ -45,35 +45,32 @@ export default async function WhyStockPage({ params }: Props) {
       <h1 className={styles.h1}>Why is {entry.name} ({entry.stock.symbol}) stock up or down?</h1>
       <p className={styles.lead}>What happened to {entry.stock.symbol} at the close, and why, in words anyone can follow.</p>
 
-      {latest ? (
-        <>
-          <h2 className={styles.groupTitle}>Latest: {latest.explainer.sessionLabel}</h2>
-          <WhyCard explainer={latest.explainer} title="h3" shareLink />
-        </>
-      ) : (
-        <InstantExplainer from="why" symbol={entry.stock.symbol} name={entry.name} />
-      )}
+      <div className={styles.reading}>
+        <div>
+          {latest ? (
+            <>
+              <h2 className={styles.groupTitle}>Latest: {latest.explainer.sessionLabel}</h2>
+              <WhyCard explainer={latest.explainer} title="h3" shareLink />
+            </>
+          ) : (
+            <InstantExplainer from="why" symbol={entry.stock.symbol} name={entry.name} />
+          )}
+        </div>
+        <aside>
+          <SignupCta
+            title={`Follow ${entry.stock.symbol} in your daily brief`}
+            body={`Each trading day at 5 PM ET we post what happened to ${entry.name} and your other stocks, and why. Free.`}
+          />
+        </aside>
+      </div>
 
       {earlier.length > 0 && (
         <section>
           <h2 className={styles.groupTitle}>Earlier {entry.stock.symbol} moves</h2>
-          <ul className={styles.cards}>
-            {earlier.map((item) => (
-              <li key={item.sessionDate}>
-                <Link href={whyHref(item.explainer)}>
-                  <strong>{longDate(item.sessionDate)} · {percentText(item.explainer.changePercent)}</strong>
-                  <span>{item.explainer.headline}</span>
-                </Link>
-              </li>
-            ))}
-          </ul>
+          <WhyMoves items={earlier} by="date" />
         </section>
       )}
 
-      <SignupCta
-        title={`Follow ${entry.stock.symbol} in your daily brief`}
-        body={`Each trading day at 5 PM ET we post what happened to ${entry.name} and your other stocks, and why. Free.`}
-      />
       <p className={styles.related}>
         <Link href="/why">Why stocks moved</Link>
       </p>
