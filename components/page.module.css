@@ -14,9 +14,10 @@
 
 /* Surfaces */
 .card { position: relative; margin: 0 0 18px; padding: 26px; border: 1px solid rgba(255, 255, 255, .08); border-radius: 20px; background: linear-gradient(180deg, rgba(255, 255, 255, .045), rgba(255, 255, 255, .015)); box-shadow: 0 1px 0 rgba(255, 255, 255, .04) inset; }
-.card h2 { display: flex; align-items: center; gap: 10px; margin: 0 0 14px; font-size: 22px; font-weight: 800; letter-spacing: -.025em; }
-.card h2::before { content: ""; width: 4px; height: 20px; border-radius: 4px; background: linear-gradient(180deg, #8fa8fa, #a98bff); }
+.card h2, .card h3 { display: flex; align-items: center; gap: 10px; margin: 0 0 14px; font-size: 22px; font-weight: 800; letter-spacing: -.025em; }
+.card h2::before, .card h3::before { content: ""; width: 4px; height: 20px; border-radius: 4px; background: linear-gradient(180deg, #8fa8fa, #a98bff); }
 .card ul { margin: 0; padding: 0; list-style: none; color: var(--mf-soft); font-size: 16px; line-height: 1.7; }
+.card p { margin: 0; color: var(--mf-soft); font-size: 16px; line-height: 1.7; }
 .card li { position: relative; padding-left: 26px; }
 .card li + li { margin-top: 10px; }
 .card li::before { content: ""; position: absolute; left: 2px; top: .62em; width: 8px; height: 8px; border-radius: 4px; background: var(--mf-accent); box-shadow: 0 0 12px rgba(var(--mf-glow-rgb), .7); }
@@ -132,6 +133,7 @@
 .faq summary::-webkit-details-marker { display: none; }
 .faq summary::after { content: "+"; flex: none; color: var(--mf-accent); font-size: 24px; font-weight: 400; line-height: 1; transition: transform 160ms ease; }
 .faq details[open] summary::after { transform: rotate(45deg); }
+.faq .chips { margin: 0; padding: 0 20px 20px; }
 .faq p { margin: 0; padding: 0 20px 20px; color: var(--mf-soft); font-size: 16px; line-height: 1.7; }
 
 /* Articles */

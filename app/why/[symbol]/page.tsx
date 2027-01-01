@@ -1,5 +1,6 @@
 // Every "why did this stock move" explainer for one stock, like /why/nvda, newest first. Stocks with no explainers yet
-// get a button to make one and are kept out of search results until they have one.
+// get a button to make one. About 150 big stocks also have a guide (what the company does and what moves its stock). A page
+// with neither an explainer nor a guide has nothing to read yet, so it is kept out of search results.
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -9,6 +10,7 @@ import { PageShell, SignupCta } from "@/components/page-shell";
 import { WhyCard } from "@/components/why-card";
 import { WhyMoves } from "@/components/why-moves";
 import { findStock } from "@/lib/stock-entry";
+import { getStockGuide } from "@/lib/stock-guides";
 import styles from "@/components/page.module.css";
 
 type Props = { params: Promise<{ symbol: string }> };
@@ -24,12 +26,16 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!entry) return {};
   const pages = await listWhyPagesForSymbol(entry.stock.symbol);
   const title = `Why Is ${entry.name} (${entry.stock.symbol}) Stock Up or Down? | Metric Finance`;
-  const description = `What happened to ${entry.stock.symbol} at each close and why, explained in plain words. A new explainer after every trading day.`;
+  const guide = getStockGuide(entry.stock.symbol);
+  const description =
+    pages.length === 0 && guide
+      ? `What moves ${entry.stock.symbol} stock, what ${entry.name} does and how it makes money, explained in plain words for beginners.`
+      : `What happened to ${entry.stock.symbol} at each close and why, explained in plain words. A new explainer after every trading day.`;
   return {
     title,
     description,
     alternates: { canonical: `/why/${entry.slug}` },
-    robots: pages.length > 0 ? undefined : { index: false, follow: true },
+    robots: pages.length > 0 || guide ? undefined : { index: false, follow: true },
   };
 }
 
@@ -38,6 +44,7 @@ export default async function WhyStockPage({ params }: Props) {
   if (!entry) notFound();
   const pages = await listWhyPagesForSymbol(entry.stock.symbol);
   const [latest, ...earlier] = pages;
+  const guide = getStockGuide(entry.stock.symbol);
 
   return (
     <PageShell crumbs={[{ name: "Why stocks moved", href: "/why" }, { name: entry.stock.symbol, href: `/why/${entry.slug}` }]}>
@@ -54,6 +61,25 @@ export default async function WhyStockPage({ params }: Props) {
             </>
           ) : (
             <InstantExplainer from="why" symbol={entry.stock.symbol} name={entry.name} />
+          )}
+
+          {guide && (
+            <>
+              <h2 className={styles.groupTitle}>Get to know {entry.name}</h2>
+              <section className={styles.card}>
+                <h3>What moves {entry.stock.symbol} stock</h3>
+                <ul>{guide.movesStock.map((line) => <li key={line}>{line}</li>)}</ul>
+              </section>
+              <section className={styles.card}>
+                <h3>What {entry.name} does</h3>
+                <p>{guide.about}</p>
+              </section>
+              <section className={styles.card}>
+                <h3>How {entry.name} makes money</h3>
+                <ul>{guide.makesMoney.map((line) => <li key={line}>{line}</li>)}</ul>
+              </section>
+              <p className={styles.note}>Educational information, not financial advice.</p>
+            </>
           )}
         </div>
         <aside>

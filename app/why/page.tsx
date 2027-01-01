@@ -4,6 +4,7 @@ import Link from "next/link";
 import { listRecentWhyPages } from "@/db/why";
 import { PageShell, SignupCta } from "@/components/page-shell";
 import { WhyMoves } from "@/components/why-moves";
+import { GUIDE_STOCKS } from "@/lib/stock-guides";
 import { STOCKS } from "@/lib/stocks";
 import { longDate } from "@/lib/why";
 import styles from "@/components/page.module.css";
@@ -49,6 +50,18 @@ export default async function WhyHub() {
           </section>
         );
       })}
+
+      <section>
+        <h2 className={styles.groupTitle}>What moves each stock</h2>
+        <div className={styles.faq}>
+          <details>
+            <summary>Browse {GUIDE_STOCKS.length} big companies</summary>
+            <ul className={styles.chips}>
+              {GUIDE_STOCKS.map((entry) => <li key={entry.slug}><Link href={`/why/${entry.slug}`} prefetch={false}>{entry.name} ({entry.stock.symbol})</Link></li>)}
+            </ul>
+          </details>
+        </div>
+      </section>
 
       <SignupCta title="Get your own stocks explained every day" body="Pick up to five stocks and every trading day at 5 PM ET we explain what moved and why. Free." />
     </PageShell>
