@@ -54,12 +54,12 @@ export function PriceChart({ symbol, history, marks, focusDate, title }: Props) 
       <svg viewBox={`0 0 ${W} ${H}`} className={styles.svg} role="img" aria-hidden="true">
         <defs>
           <linearGradient id={gradient} x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor={up ? "#3fd68f" : "#ff7a7a"} stopOpacity="0.28" />
-            <stop offset="100%" stopColor={up ? "#3fd68f" : "#ff7a7a"} stopOpacity="0" />
+            <stop offset="0%" stopColor={up ? "var(--mf-up)" : "var(--mf-down)"} stopOpacity="0.28" />
+            <stop offset="100%" stopColor={up ? "var(--mf-up)" : "var(--mf-down)"} stopOpacity="0" />
           </linearGradient>
         </defs>
         <path d={area} fill={`url(#${gradient})`} />
-        <path d={line} fill="none" stroke={up ? "#3fd68f" : "#ff7a7a"} strokeWidth="2.2" strokeLinejoin="round" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
+        <path d={line} fill="none" stroke={up ? "var(--mf-up)" : "var(--mf-down)"} strokeWidth="2.2" strokeLinejoin="round" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
         {history.map((day, index) => {
           const href = marks?.get(day.date);
           const focused = day.date === focusDate;
@@ -87,7 +87,7 @@ export function Sparkline({ history, up }: { history: DailyClose[]; up: boolean 
   const points = history.map((day, index) => `${((index / (history.length - 1)) * 100).toFixed(1)},${(28 - ((day.close - min) / span) * 26).toFixed(1)}`).join(" ");
   return (
     <svg viewBox="0 0 100 30" preserveAspectRatio="none" className={styles.spark} aria-hidden="true">
-      <polyline points={points} fill="none" stroke={up ? "#3fd68f" : "#ff7a7a"} strokeWidth="2" vectorEffect="non-scaling-stroke" strokeLinejoin="round" />
+      <polyline points={points} fill="none" stroke={up ? "var(--mf-up)" : "var(--mf-down)"} strokeWidth="2" vectorEffect="non-scaling-stroke" strokeLinejoin="round" />
     </svg>
   );
 }

@@ -46,9 +46,9 @@ const PROMISES = [
 function FeatureGlyph({ kind }: { kind: number }) {
   return (
     <svg className={styles.inboxGlyph} viewBox="0 0 84 60" aria-hidden="true">
-      {kind === 0 && <polyline points="8,42 22,34 34,38 48,24 60,28 76,14" fill="none" stroke="#6fe0a8" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />}
+      {kind === 0 && <polyline points="8,42 22,34 34,38 48,24 60,28 76,14" fill="none" stroke="var(--mf-up)" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />}
       {kind === 1 && (
-        <g fill="#7aa2ff">
+        <g fill="var(--mf-accent)">
           <rect x="14" y="26" width="10" height="22" rx="2" />
           <rect x="30" y="12" width="10" height="36" rx="2" />
           <rect x="46" y="32" width="10" height="16" rx="2" opacity=".55" />
@@ -57,14 +57,14 @@ function FeatureGlyph({ kind }: { kind: number }) {
       )}
       {kind === 2 && (
         <g>
-          <rect x="14" y="14" width="56" height="7" rx="3.5" fill="#b3c9ff" />
-          <rect x="14" y="27" width="40" height="7" rx="3.5" fill="#7aa2ff" />
-          <rect x="14" y="40" width="26" height="7" rx="3.5" fill="#7aa2ff" opacity=".55" />
+          <rect x="14" y="14" width="56" height="7" rx="3.5" fill="var(--mf-accent-light)" />
+          <rect x="14" y="27" width="40" height="7" rx="3.5" fill="var(--mf-accent)" />
+          <rect x="14" y="40" width="26" height="7" rx="3.5" fill="var(--mf-accent)" opacity=".55" />
         </g>
       )}
       {kind === 3 && (
-        <g fill="#7aa2ff">
-          <rect x="14" y="14" width="44" height="6" rx="3" fill="#b3c9ff" />
+        <g fill="var(--mf-accent)">
+          <rect x="14" y="14" width="44" height="6" rx="3" fill="var(--mf-accent-light)" />
           <rect x="14" y="27" width="56" height="5" rx="2.5" opacity=".6" />
           <rect x="14" y="37" width="50" height="5" rx="2.5" opacity=".4" />
           <rect x="14" y="47" width="34" height="5" rx="2.5" opacity=".3" />
@@ -72,11 +72,11 @@ function FeatureGlyph({ kind }: { kind: number }) {
       )}
       {kind === 4 && (
         <g>
-          <rect x="10" y="10" width="44" height="18" rx="7" fill="#7aa2ff" />
-          <rect x="30" y="33" width="44" height="18" rx="7" fill="#1f2b48" stroke="#b3c9ff" strokeWidth="1.6" />
-          <circle cx="42" cy="42" r="2" fill="#b3c9ff" />
-          <circle cx="52" cy="42" r="2" fill="#b3c9ff" />
-          <circle cx="62" cy="42" r="2" fill="#b3c9ff" />
+          <rect x="10" y="10" width="44" height="18" rx="7" fill="var(--mf-accent)" />
+          <rect x="30" y="33" width="44" height="18" rx="7" fill="var(--mf-line-strong)" stroke="var(--mf-accent-light)" strokeWidth="1.6" />
+          <circle cx="42" cy="42" r="2" fill="var(--mf-accent-light)" />
+          <circle cx="52" cy="42" r="2" fill="var(--mf-accent-light)" />
+          <circle cx="62" cy="42" r="2" fill="var(--mf-accent-light)" />
         </g>
       )}
     </svg>

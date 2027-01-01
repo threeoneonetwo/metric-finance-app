@@ -18,50 +18,50 @@ export function SiteFooter() {
           <Link href="/" aria-label="Metric Finance home" className="inline-flex items-center gap-2.5 text-lg font-bold text-white transition-opacity hover:opacity-80">
             <MetricWordmark />
           </Link>
-          <p className="mt-3 text-sm leading-6 text-[#8993ab]">
+          <p className="mt-3 text-sm leading-6 text-(--mf-quiet)">
             Your stocks, in plain English.
           </p>
         </div>
 
         <div className="flex flex-wrap gap-10 sm:gap-16">
           <div>
-            <p className="text-[11px] font-bold uppercase tracking-widest text-[#67738f]">Product</p>
+            <p className="text-xs font-bold uppercase tracking-widest text-(--mf-dim)">Product</p>
             <ul className="mt-3 space-y-2 text-sm">
-              <li><Link href="/why" className="text-[#d7d9dc] transition-colors hover:text-white">Why stocks moved</Link></li>
-              <li><FaqLink className="text-[#d7d9dc] transition-colors hover:text-white" /></li>
-              <li><Link href="/how-its-built" className="text-[#d7d9dc] transition-colors hover:text-white">How it&apos;s built</Link></li>
-              <li><Link href="/manage" className="text-[#d7d9dc] transition-colors hover:text-white">Your account</Link></li>
+              <li><Link href="/why" className="text-(--mf-soft) transition-colors hover:text-white">Why stocks moved</Link></li>
+              <li><FaqLink className="text-(--mf-soft) transition-colors hover:text-white" /></li>
+              <li><Link href="/how-its-built" className="text-(--mf-soft) transition-colors hover:text-white">How it&apos;s built</Link></li>
+              <li><Link href="/manage" className="text-(--mf-soft) transition-colors hover:text-white">Your account</Link></li>
             </ul>
           </div>
           <div>
-            <p className="text-[11px] font-bold uppercase tracking-widest text-[#67738f]">Legal</p>
+            <p className="text-xs font-bold uppercase tracking-widest text-(--mf-dim)">Legal</p>
             <ul className="mt-3 space-y-2 text-sm">
-              <li><Link href="/privacy" className="text-[#d7d9dc] transition-colors hover:text-white">Privacy</Link></li>
-              <li><Link href="/terms" className="text-[#d7d9dc] transition-colors hover:text-white">Terms</Link></li>
+              <li><Link href="/privacy" className="text-(--mf-soft) transition-colors hover:text-white">Privacy</Link></li>
+              <li><Link href="/terms" className="text-(--mf-soft) transition-colors hover:text-white">Terms</Link></li>
             </ul>
           </div>
           <div>
-            <p className="text-[11px] font-bold uppercase tracking-widest text-[#67738f]">Support</p>
+            <p className="text-xs font-bold uppercase tracking-widest text-(--mf-dim)">Support</p>
             <ul className="mt-3 space-y-2 text-sm">
-              <li><a href="mailto:vanshpandita11@gmail.com" className="text-[#d7d9dc] transition-colors hover:text-white">Contact</a></li>
-              <li><a href="/manage" className="text-[#d7d9dc] transition-colors hover:text-white">Unsubscribe</a></li>
+              <li><a href="mailto:vanshpandita11@gmail.com" className="text-(--mf-soft) transition-colors hover:text-white">Contact</a></li>
+              <li><a href="/manage" className="text-(--mf-soft) transition-colors hover:text-white">Unsubscribe</a></li>
             </ul>
           </div>
         </div>
       </div>
 
       <div
-        className="mx-auto mt-10 flex max-w-6xl flex-col gap-2 py-5 text-xs text-[#67738f] sm:flex-row sm:items-center sm:justify-between"
+        className="mx-auto mt-10 flex max-w-6xl flex-col gap-2 py-5 text-xs text-(--mf-dim) sm:flex-row sm:items-center sm:justify-between"
         style={{ borderTop: "1px solid rgba(255,255,255,0.06)" }}
       >
         <p>© {new Date().getFullYear()} Metric Finance</p>
         <p>
           Built by{" "}
-          <a href="https://www.linkedin.com/in/yashnapandugala/" target="_blank" rel="noreferrer" className="text-[#8993ab] underline decoration-white/30 underline-offset-4 transition-colors hover:text-white hover:decoration-white">
+          <a href="https://www.linkedin.com/in/yashnapandugala/" target="_blank" rel="noreferrer" className="text-(--mf-quiet) underline decoration-white/30 underline-offset-4 transition-colors hover:text-white hover:decoration-white">
             Yashna
           </a>
           {" "}&{" "}
-          <a href="https://www.linkedin.com/in/vanshpandita-real/" target="_blank" rel="noreferrer" className="text-[#8993ab] underline decoration-white/30 underline-offset-4 transition-colors hover:text-white hover:decoration-white">
+          <a href="https://www.linkedin.com/in/vanshpandita-real/" target="_blank" rel="noreferrer" className="text-(--mf-quiet) underline decoration-white/30 underline-offset-4 transition-colors hover:text-white hover:decoration-white">
             Vansh
           </a>
           {" "}· Not investment advice · Market data may be delayed

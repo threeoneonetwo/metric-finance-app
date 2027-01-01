@@ -19,7 +19,7 @@ export function SiteHeader({ fixed = false, faqHref = "/#faq", signIn = false }:
       style={{
         background: "rgba(15,21,38,0.94)",
         backdropFilter: "blur(16px)",
-        borderBottom: "1px solid #24304d",
+        borderBottom: "1px solid var(--mf-line-strong)",
       }}
     >
       <div className="mx-auto flex w-full max-w-6xl items-center justify-between gap-2 lg:gap-4">

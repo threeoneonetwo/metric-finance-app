@@ -26,6 +26,51 @@
   --foreground: var(--metric-ink);
 }
 
+/* The one shared set of colors for the page styles (*.module.css). Pick from here instead of adding a new shade.
+   Text sizes: 12 13 14 15 16 18 22 24 28, and bigger page titles that fit themselves to the screen.
+   Corners: 4 8 12 16 20 24, 999px for pills and 50% for circles.
+   Not part of this set: the brief itself and the emails, which carry their own colors (lib/newsletter), and the share buttons' platform colors. */
+:root {
+  /* Backgrounds, darkest first */
+  --mf-page: #05070d;
+  --mf-panel: #090e1a;
+  --mf-raised: #0c1324;
+  --mf-control: #121a2e;
+  /* Lines and borders */
+  --mf-line: #1a2540;
+  --mf-line-strong: #24304d;
+  --mf-line-accent: #2b3a66;
+  --mf-line-bright: #3b4f86;
+  /* Text, brightest first */
+  --mf-white: #ffffff;
+  --mf-bright: #e6ebf5;
+  --mf-soft: #c4cee6;
+  --mf-muted: #9aa6c0;
+  --mf-quiet: #8b98b8;
+  --mf-dim: #62729b;
+  --mf-faint: #52618a;
+  /* Accents */
+  --mf-accent: #8fa8fa;
+  --mf-accent-rgb: 143, 168, 250;
+  --mf-glow-rgb: 110, 145, 255; /* the richer blue of background glows and button shadows */
+  --mf-accent-light: #b3c9ff;
+  --mf-teal: #6fe0dd;
+  --mf-gold: #ffcf7a;
+  /* Gains, losses and errors */
+  --mf-up: #3fd68f;
+  --mf-up-line: #1f4d33;
+  --mf-up-tint: #0a1a12;
+  --mf-down: #ff7a7a;
+  --mf-down-soft: #ffc2c9;
+  --mf-down-line: #5a2b2b;
+  --mf-down-tint: #1a0d0d;
+  /* Fills */
+  --mf-grad-button: linear-gradient(135deg, #8fb0ff, #6f8cff);
+  --mf-grad-icon: linear-gradient(135deg, #8fb0ff, #8a6cf6);
+  --mf-grad-gold: linear-gradient(135deg, #ffd27f, #f59a2c);
+  --mf-grad-card: linear-gradient(135deg, #10182c 0%, #0c1322 100%);
+}
+
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);

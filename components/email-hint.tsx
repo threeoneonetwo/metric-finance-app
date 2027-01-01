@@ -7,7 +7,7 @@ export function EmailHint({ email, onUse, className, urgent }: { email: string; 
   const suggestion = /@[^@]+\.[^@]*$/.test(email.trim()) ? suggestEmail(email, { fuzzy: true }) : null;
   if (!suggestion) return null;
   return (
-    <p className={className} role="status" style={{ color: urgent ? "#ffb3b3" : "#c4d2ff" }}>
+    <p className={className} role="status" style={{ color: urgent ? "var(--mf-down-soft)" : "var(--mf-soft)" }}>
       Did you mean{" "}
       <button
         type="button"

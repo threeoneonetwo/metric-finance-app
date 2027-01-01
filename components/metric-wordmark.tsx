@@ -7,7 +7,7 @@ export function MetricWordmark({ className, style }: { className?: string; style
         fontWeight: 800,
         letterSpacing: "-0.03em",
         whiteSpace: "nowrap",
-        color: "#ffffff",
+        color: "var(--mf-white)",
         ...style,
       }}
     >
