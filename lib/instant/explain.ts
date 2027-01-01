@@ -275,7 +275,11 @@ async function build(symbol: string, sessionDate: string): Promise<InstantExplai
     whatItDoesntProve: clean(raw?.whatItDoesntProve),
     idea: { term: clean(idea.term), explanation: clean(idea.explanation) },
   };
-  if (!result.headline || !result.oneLiner || !result.whatHappened || !result.whyItMatters || !result.idea.term) throw new InstantError("writer_failed");
+  if (!result.headline || !result.oneLiner || !result.whatHappened || !result.whyItMatters || !result.idea.term) {
+    // A failed call logs its own reason in write(); this covers an answer that came back with parts missing.
+    if (raw) console.error(`instant: incomplete answer for ${stock.symbol}`);
+    throw new InstantError("writer_failed");
+  }
 
   const explainer: InstantExplainer = {
     symbol: stock.symbol,

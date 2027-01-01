@@ -13,6 +13,8 @@ const US_SET = new Set(US_STOCKS.map((stock) => stock.symbol));
 /** How many of each list to cover. */
 const MOVERS_EACH_WAY = 6;
 const POPULAR = 12;
+/** This many writer failures in a row means the writer is down, not that one stock had a bad answer. */
+const MAX_FAILURES_IN_A_ROW = 3;
 
 export type WhyReport = { written: string[]; failed: string[]; note: string; indexNow: boolean };
 
@@ -27,6 +29,7 @@ export async function refreshWhy(deadline = Date.now() + 200_000): Promise<WhyRe
   const failed: string[] = [];
   const urls = new Set<string>([`${SITE}/why`]);
   let note = "ok";
+  let failuresInARow = 0;
 
   const worker = async () => {
     for (let symbol = queue.shift(); symbol; symbol = queue.shift()) {
@@ -37,13 +40,17 @@ export async function refreshWhy(deadline = Date.now() + 200_000): Promise<WhyRe
       try {
         const explainer = await getInstantExplainer(symbol);
         written.push(symbol);
+        failuresInARow = 0;
         urls.add(`${SITE}${whyHref(explainer)}`);
       } catch (error) {
         failed.push(`${symbol}:${error instanceof Error ? error.message : "error"}`);
-        // When the writer is down every later call fails too, so stop early.
+        // One bad answer only skips that stock. When the writer is down every later call fails too, so stop early.
         if (error instanceof Error && error.message === "writer_failed") {
-          note = "stopped: writer unavailable";
-          queue.length = 0;
+          failuresInARow += 1;
+          if (failuresInARow >= MAX_FAILURES_IN_A_ROW) {
+            note = "stopped: writer unavailable";
+            queue.length = 0;
+          }
         }
       }
     }
