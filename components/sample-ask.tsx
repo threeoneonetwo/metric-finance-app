@@ -10,7 +10,7 @@ const DEMO: { question: string; answer: string; note?: boolean }[] = [
   {
     question: "Why did NVDA rise today?",
     answer:
-      "Nvidia rose 3.1 percent because several of the biggest cloud companies said they will spend more on AI data centers, and much of that money goes to buying Nvidia's chips.\n\nBecause a few huge customers make up a big share of its sales, their plans move expectations for Nvidia quickly. The next real check is its earnings report, where data center revenue will show whether the orders actually grew.",
+      "Nvidia rose 3.1% because several of the biggest cloud companies said they will spend more on AI data centers, and much of that money goes to buying Nvidia's chips.\n\nBecause a few huge customers make up a big share of its sales, their plans move expectations for Nvidia quickly. The next real check is its earnings report, where data center revenue will show whether the orders actually grew.",
   },
   {
     question: "What does capex mean for Nvidia?",

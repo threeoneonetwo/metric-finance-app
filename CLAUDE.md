@@ -18,6 +18,8 @@ Next.js 16 (App Router, React 19, TypeScript), Tailwind + CSS Modules, Drizzle O
 ## Rules from the owner
 - Never add Claude as a co-author in commit messages (no `Co-Authored-By` trailer), and don't add "Generated with Claude Code" to PR descriptions.
 - Never use dashes (em dashes, en dashes or hyphens as punctuation) in any content: marketing copy, SEO titles, /why pages, emails. Hyphens in compound words are avoided too (write "self driving", not "self-driving").
+- In briefs, write amounts with symbols, never words (owner's rule, January 2027): "19%", "$7.8B", "62¢ of every $1". The prompts in `lib/newsletter/write-brief.ts` and `lib/ask/answer.ts` ask for it and `lib/symbols.ts` fixes what slips through. Screen reader text (the `spoken` labels in the email) keeps words.
+- Numbers in briefs go in real tables with fixed, aligned columns (`numberTable` in `lib/newsletter/render-brief.ts`, `.mailTable` on the sample page), never loose blocks. Saved briefs keep their old HTML, so `forDisplay` rebuilds their tables and symbols when they are opened.
 - Don't commit `.env*` files. Secrets live in Vercel env vars.
 
 ## Things that are easy to get wrong
