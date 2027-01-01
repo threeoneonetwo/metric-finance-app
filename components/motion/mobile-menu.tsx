@@ -47,7 +47,7 @@ export function MobileMenu({ faqHref }: { faqHref: string }) {
         aria-expanded={open}
         aria-controls="mobile-nav"
         onClick={() => { placeOrigin(); setOpen((value) => !value); setToggled((count) => count + 1); }}
-        className={`${styles.press} flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg border border-[#24304d] bg-[#182238] text-[#f4f5f7] transition hover:bg-[#24304d]`}
+        className={`${styles.press} flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg border border-(--mf-line-strong) bg-(--mf-line) text-(--mf-white) transition hover:bg-(--mf-line-strong)`}
       >
         <span key={toggled} className={toggled ? styles.squash : ""}>
           {open ? <X size={18} strokeWidth={2.25} /> : <Menu size={18} strokeWidth={2.25} />}
@@ -60,7 +60,7 @@ export function MobileMenu({ faqHref }: { faqHref: string }) {
         data-open={open}
         inert={!open}
         style={{ transformOrigin: origin }}
-        className={`${styles.menuPanel} absolute right-0 top-11 w-56 overflow-hidden rounded-2xl border border-[#24304d] bg-[#0f1526] p-2 shadow-2xl shadow-black/60`}
+        className={`${styles.menuPanel} absolute right-0 top-11 w-56 overflow-hidden rounded-2xl border border-(--mf-line-strong) bg-(--mf-raised) p-2 shadow-2xl shadow-black/60`}
       >
         {links.map(({ href, label }) => (
           <Link
@@ -68,7 +68,7 @@ export function MobileMenu({ faqHref }: { faqHref: string }) {
             href={href}
             aria-current={isCurrent(pathname, href) ? "page" : undefined}
             onClick={() => setOpen(false)}
-            className={`block rounded-xl px-4 py-3.5 text-base font-semibold text-white transition hover:bg-[#182238] ${isCurrent(pathname, href) ? "bg-[#182238]" : ""}`}
+            className={`block rounded-xl px-4 py-3.5 text-base font-semibold text-white transition hover:bg-(--mf-line) ${isCurrent(pathname, href) ? "bg-(--mf-line)" : ""}`}
           >
             {label}
           </Link>
