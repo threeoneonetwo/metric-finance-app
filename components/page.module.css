@@ -206,17 +206,6 @@
 .stats, .tiles { animation: fadeUp .8s cubic-bezier(.16, 1, .3, 1) 440ms both; }
 .accent { background-size: 200% 100%; animation: shimmerText 6s linear infinite; }
 
-/* Sections fade in as they scroll into view (CSS only, so it never hides content from crawlers or older browsers). */
-@supports (animation-timeline: view()) {
-  .groupTitle, .card, .cta, .faq details, .prose section, .sectorBlock, .cards li, .asideCard, .compare, .alphabet + section, .related {
-    animation: fadeUp linear both;
-    animation-timeline: view();
-    animation-range: entry 0% entry 28%;
-  }
-  .cards li:nth-child(3n + 2) { animation-range: entry 6% entry 34%; }
-  .cards li:nth-child(3n) { animation-range: entry 12% entry 40%; }
-}
-
 /* Cursor spotlight and hover lift on every card-like link */
 .tiles a, .cards a, .grid a, .searchResults a, .linkCard, .asideCard a, .toc a { position: relative; }
 .tiles a::after, .cards a::after, .grid a::after, .linkCard::after {
@@ -310,7 +299,6 @@
 @media (prefers-reduced-motion: reduce) {
   .page::before, .accent, .crumbs, .eyebrow, .h1, .lead, .meta, .stockHead, .versus, .hero .searchWrap, .heroHints, .stats, .tiles, .searchResults,
   .sectorBlock:not([hidden]) .grid li, .faq details[open] > p { animation: none !important; }
-  .groupTitle, .card, .cta, .faq details, .prose section, .sectorBlock, .cards li, .asideCard, .compare, .related { animation: none !important; }
   .grid .logo, .tileIcon, .chips a, .button::after { transition: none; animation: none; }
 }
 .stockHead .h1 { animation: none; }
@@ -329,8 +317,6 @@
 .compare tbody tr { transition: background-color 150ms ease; }
 .compare tbody tr:hover { background: rgba(143, 168, 250, .06); }
 .hero + .stats { margin-top: 8px; }
-@supports (animation-timeline: view()) { .facts div { animation: fadeUp linear both; animation-timeline: view(); animation-range: entry 0% entry 30%; } }
-@media (prefers-reduced-motion: reduce) { .facts div { animation: none !important; } }
 
 /* Long question headlines on the /why explainer pages: smaller on phones so they take three lines, not four or five. */
 @media (max-width: 520px) {
