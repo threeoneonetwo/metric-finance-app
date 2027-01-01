@@ -57,8 +57,9 @@ export default function PrivacyPage() {
       <p>
         Links to your dashboard and briefs are sent by email and expire after 30 days. When you open one, we set a secure
         cookie on that device that keeps you signed in for up to 90 days, so visiting metricfinance.app takes you straight
-        to your dashboard. You can sign out from your dashboard at any time, which removes the cookie. Our analytics
-        providers may also set cookies or similar identifiers.
+        to your dashboard. You can sign out from your dashboard at any time, which removes the cookie. A second cookie
+        holds nothing about you and only tells our menu to show a link to your dashboard; it is removed the same way. Our
+        analytics providers may also set cookies or similar identifiers.
       </p>
 
       <h2>2. How we use it</h2>
