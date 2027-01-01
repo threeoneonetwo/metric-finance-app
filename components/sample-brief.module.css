@@ -6,8 +6,8 @@
 .mailMeta { padding: 16px 20px; border-bottom: 1px solid #161f35; }
 .mailFrom { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; }
 .mailFrom strong { color: #fff; font-size: 14px; }
-.mailFrom span { color: #67738f; font-size: 12.5px; }
-.mailSubject { margin-top: 6px; color: #dfe3ee; font-size: 15px; font-weight: 700; }
+.mailFrom span { color: #8b98b8; font-size: 12.5px; }
+.mailSubject { margin: 10px 0 2px; color: #fff; font-size: clamp(24px, 4.4vw, 32px); font-weight: 800; line-height: 1.12; letter-spacing: -.035em; text-wrap: balance; }
 .mailBody { padding: 8px 24px 24px; background: #05070d; }
 .mailLabel { margin-bottom: 12px; color: #6fe0dd; font-family: ui-monospace, Menlo, monospace; font-size: 12px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; }
 .mailTicker { color: #fff; font-family: ui-monospace, Menlo, monospace; font-size: 14px; font-weight: 700; }
@@ -23,10 +23,15 @@
 .mailStoryTitle { margin: 0 0 12px; color: #fff; font-size: 18px; font-weight: 800; line-height: 1.25; letter-spacing: -.02em; }
 .mailStory { margin: 0 0 10px; color: #b6b8be; font-size: 14px; line-height: 1.65; }
 .mailStory strong { color: #fff; }
-.mailRest { padding: 12px 0; border-top: 1px solid #10182b; }
-.mailRest:first-of-type { border-top: 0; padding-top: 0; }
-.mailRestTop { display: flex; align-items: baseline; gap: 12px; }
-.mailRest p { margin: 6px 0 0; color: #b6b8be; font-size: 14px; line-height: 1.6; }
+.mailStock { display: flex; align-items: baseline; gap: 10px; margin-bottom: 16px; }
+.mailStock h3 { margin: 0; color: #fff; font-family: ui-monospace, Menlo, monospace; font-size: 20px; font-weight: 700; line-height: 1.3; }
+.mailCompany { min-width: 0; color: #9aa6c0; font-size: 14px; }
+.mailStock .mailUp, .mailStock .mailDown { margin-left: auto; font-size: 18px; white-space: nowrap; }
+.mailPart { padding-top: 22px; }
+.mailPart h4 { margin: 0 0 10px; color: #fff; font-size: 14px; font-weight: 700; }
+.mailPart .mailPeriod { display: block; margin-top: 12px; }
+.mailPart p { margin: 4px 0 0; color: #b6b8be; font-size: 14px; line-height: 1.6; }
+.mailPart .mailTable + p { margin-top: 10px; }
 .mailIdea { margin: 22px 0; padding: 20px; border: 1px solid #1d2f3a; background: #08141a; }
 .mailIdea h3 { margin: 0 0 8px; color: #fff; font-size: 22px; font-weight: 800; letter-spacing: -.03em; }
 .mailIdea p { margin: 0; color: #c4ccd8; font-size: 14px; line-height: 1.65; }
@@ -80,8 +85,8 @@
 .mailFrame { animation: sbFadeUp .8s cubic-bezier(.16, 1, .3, 1) 240ms backwards; }
 
 /* Rows light up on hover */
-.mailGlance, .mailRest { border-radius: 10px; transition: background-color 160ms ease, transform 160ms ease; }
-.mailGlance:hover, .mailRest:hover { background: rgba(143, 168, 250, .06); transform: translateX(4px); }
+.mailGlance { border-radius: 10px; transition: background-color 160ms ease, transform 160ms ease; }
+.mailGlance:hover { background: rgba(143, 168, 250, .06); transform: translateX(4px); }
 .mailIdea { transition: border-color 200ms ease, box-shadow 200ms ease; }
 .mailIdea:hover { box-shadow: 0 0 0 1px rgba(143, 168, 250, .25); }
 
@@ -93,8 +98,8 @@
 
 @media (prefers-reduced-motion: reduce) {
   .page::before, .kicker, .intro h1, .intro p, .mailFrame { animation: none !important; }
-  .mailGlance, .mailRest, .page .cta::after { transition: none; animation: none; }
-  .mailGlance:hover, .mailRest:hover { transform: none; }
+  .mailGlance, .page .cta::after { transition: none; animation: none; }
+  .mailGlance:hover { transform: none; }
 }
 
 /* The business behind each stock, and the rivals table */
@@ -110,11 +115,8 @@
 .mailTable .mailSelf th, .mailTable .mailSelf td { color: #fff; font-weight: 700; }
 .mailTable td.mailUp, .mailTable .mailSelf td.mailUp { color: #3fae64; }
 .mailTable td.mailDown, .mailTable .mailSelf td.mailDown { color: #c74b4b; }
-.mailReading { padding-top: 14px; }
-.mailReading + .mailReading { padding-top: 18px; }
-.mailReading p { margin: 6px 0 0; color: #b6b8be; font-size: 14px; line-height: 1.6; }
 @media (max-width: 460px) {
   .mailTable, .mailTable thead th { font-size: 12px; letter-spacing: 0; }
   .mailTable th:not(:first-child), .mailTable td { padding-left: 4px; }
 }
-.mailNote { margin: 10px 0 0; color: #8b98b8; font-size: 12px; line-height: 1.5; }
+.mailNote { margin: 0; color: #8b98b8; font-size: 12px; line-height: 1.5; }
