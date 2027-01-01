@@ -28,9 +28,9 @@ function withOwnerFlag(request: NextRequest, response: NextResponse) {
 export function proxy(request: NextRequest) {
   const session = readSession(request.cookies.get(SESSION_COOKIE)?.value);
 
-  // Someone who has signed up before lands on their dashboard instead of the signup page.
+  // Someone who has signed up before lands on their dashboard instead of the signup page, unless they opened the FAQ there.
   if (request.nextUrl.pathname === "/") {
-    if (!session) return withOwnerFlag(request, NextResponse.next());
+    if (!session || request.nextUrl.searchParams.has("faq")) return withOwnerFlag(request, NextResponse.next());
     const response = NextResponse.redirect(new URL("/manage", request.url));
     response.headers.set("Cache-Control", "private, no-store");
     return withOwnerFlag(request, response);
