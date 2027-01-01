@@ -1,19 +1,26 @@
 // Database helpers for the "why did this stock move" pages (/why/[symbol]/[date]).
-// Every reader is kept in Next's data cache under WHY_TAG, so crawlers visiting these pages don't wake the Neon database.
-// saveWhyPage clears that tag, so a new explainer shows up right away.
+// Every reader is kept in Next's data cache, so crawlers visiting these pages don't wake the Neon database.
+// A page is rebuilt whenever a tag it reads is cleared, so the tags are narrow: one per stock, one per trading day, and
+// WHY_TAG only for the lists and totals that cover every stock. saveWhyPage clears just the ones a new explainer changes.
+// Never read a WHY_TAG list on /why/[symbol] or /why/[symbol]/[date]: every save would then rebuild thousands of pages.
 import { and, desc, eq, sql } from "drizzle-orm";
 import { revalidatePath, revalidateTag, unstable_cache } from "next/cache";
 import { getDb } from "./client";
 import { whyPages } from "./schema";
 import type { InstantExplainer } from "@/lib/instant/explain";
 
+/** Lists and totals across all stocks: the homepage, /why, the sitemap and the "How it's built" page. */
 export const WHY_TAG = "why-pages";
+const symbolTag = (symbol: string) => `why-symbol:${symbol}`;
+const dayTag = (sessionDate: string) => `why-day:${sessionDate}`;
 const WEEK = 60 * 60 * 24 * 7;
 
 /** One saved page: the explainer plus its stock and trading day. */
 export type WhyPage = { symbol: string; sessionDate: string; explainer: InstantExplainer };
 
-// Empty results instead of errors, so a missing table or a database hiccup never breaks a page.
+// Empty results instead of errors, so a missing table or a database hiccup never breaks a page that lists every stock.
+// The per stock and per day readers below don't use it: nothing clears their tags for weeks, so an empty answer from a
+// hiccup would stick. They throw instead: errors are never cached, so the next visit simply tries again.
 async function safe<T>(fallback: T, run: () => Promise<T>): Promise<T> {
   try {
     return await run();
@@ -25,7 +32,7 @@ async function safe<T>(fallback: T, run: () => Promise<T>): Promise<T> {
 
 const toPage = (row: typeof whyPages.$inferSelect): WhyPage => ({ symbol: row.symbol, sessionDate: String(row.sessionDate).slice(0, 10), explainer: row.content as unknown as InstantExplainer });
 
-/** Saves an explainer (the first one for a stock and session wins) and refreshes the cached lists. */
+/** Saves an explainer (the first one for a stock and session wins) and refreshes that stock, that day and the shared lists. */
 export async function saveWhyPage(explainer: InstantExplainer) {
   const db = getDb();
   if (!db) return false;
@@ -36,40 +43,52 @@ export async function saveWhyPage(explainer: InstantExplainer) {
     .returning({ symbol: whyPages.symbol });
   if (inserted.length > 0) {
     try {
-      revalidateTag(WHY_TAG, { expire: 0 });
+      for (const tag of [symbolTag(explainer.symbol), dayTag(explainer.sessionDate), WHY_TAG]) revalidateTag(tag, { expire: 0 });
       const slug = explainer.symbol.toLowerCase().replace(/\./g, "-");
       for (const path of [`/why/${slug}/${explainer.sessionDate}`, `/why/${slug}`, "/why"]) revalidatePath(path);
     } catch {
-      // Outside a request (a script): the cache refreshes on its own within a day.
+      // Outside a request (a script): the cache refreshes on its own within a week.
     }
   }
   return inserted.length > 0;
 }
 
 /** One page, or null. */
-export const getWhyPage = unstable_cache(
-  (symbol: string, sessionDate: string) =>
-    safe(null as WhyPage | null, async () => {
+export const getWhyPage = (symbol: string, sessionDate: string) =>
+  unstable_cache(
+    async (): Promise<WhyPage | null> => {
       const db = getDb();
       if (!db) return null;
       const [row] = await db.select().from(whyPages).where(and(eq(whyPages.symbol, symbol), eq(whyPages.sessionDate, sessionDate))).limit(1);
       return row ? toPage(row) : null;
-    }),
-  ["why-page"],
-  { tags: [WHY_TAG], revalidate: WEEK },
-);
+    },
+    ["why-page-v2", symbol, sessionDate],
+    { tags: [symbolTag(symbol)], revalidate: WEEK },
+  )();
 
 /** Every page for one stock, newest first. */
-export const listWhyPagesForSymbol = unstable_cache(
-  (symbol: string) =>
-    safe([] as WhyPage[], async () => {
+export const listWhyPagesForSymbol = (symbol: string) =>
+  unstable_cache(
+    async (): Promise<WhyPage[]> => {
       const db = getDb();
       if (!db) return [];
       return (await db.select().from(whyPages).where(eq(whyPages.symbol, symbol)).orderBy(desc(whyPages.sessionDate)).limit(400)).map(toPage);
-    }),
-  ["why-pages-symbol"],
-  { tags: [WHY_TAG], revalidate: WEEK },
-);
+    },
+    ["why-pages-symbol-v2", symbol],
+    { tags: [symbolTag(symbol)], revalidate: WEEK },
+  )();
+
+/** The newest pages for one trading day, across all stocks. */
+export const listWhyPagesForDay = (sessionDate: string, limit: number) =>
+  unstable_cache(
+    async (): Promise<WhyPage[]> => {
+      const db = getDb();
+      if (!db) return [];
+      return (await db.select().from(whyPages).where(eq(whyPages.sessionDate, sessionDate)).orderBy(desc(whyPages.createdAt)).limit(limit)).map(toPage);
+    },
+    ["why-pages-day", sessionDate, String(limit)],
+    { tags: [dayTag(sessionDate)], revalidate: WEEK },
+  )();
 
 /** The newest pages across all stocks, newest session first. */
 export const listRecentWhyPages = unstable_cache(
