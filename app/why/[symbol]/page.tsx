@@ -13,7 +13,8 @@ import styles from "@/components/page.module.css";
 
 type Props = { params: Promise<{ symbol: string }> };
 
-export const revalidate = 86400;
+// Saving an explainer for this stock refreshes the page right away, so the timer is only a backstop.
+export const revalidate = 604800;
 export function generateStaticParams() {
   return [];
 }
