@@ -7,22 +7,34 @@ import { usePathname } from "next/navigation";
 import { useSyncExternalStore } from "react";
 import { MEMBER_COOKIE } from "@/lib/member-cookie";
 
-export const navLinks = (faqHref: string) => [
-  { href: "/why", label: "Why stocks moved" },
-  { href: "/brief", label: "Sample brief" },
-  { href: faqHref, label: "FAQ" },
-];
-
 /** True when the visitor is already on that page, so the link can be marked as current. */
 export const isCurrent = (pathname: string, href: string) => pathname === href || (href === "/why" && pathname.startsWith("/why/"));
 
 // Most pages are served from the cache, the same for everyone, so this is read in the browser after the page loads.
 const never = () => () => {};
 const isMember = () => document.cookie.split("; ").includes(`${MEMBER_COOKIE}=1`);
+const useMember = () => useSyncExternalStore(never, isMember, () => false);
+
+export function useNavLinks(faqHref: string) {
+  const member = useMember();
+  return [
+    { href: "/why", label: "Why stocks moved" },
+    { href: "/brief", label: "Sample brief" },
+    { href: member && faqHref === "/#faq" ? MEMBER_FAQ : faqHref, label: "FAQ" },
+  ];
+}
+
+// The homepage sends members to their dashboard, so their FAQ link says what it is for and proxy.ts lets it through.
+const MEMBER_FAQ = "/?faq=1#faq";
+
+/** The FAQ link outside the header (the footer). */
+export function FaqLink({ className }: { className?: string }) {
+  return <Link href={useMember() ? MEMBER_FAQ : "/#faq"} className={className}>FAQ</Link>;
+}
 
 export function DesktopLinks({ faqHref }: { faqHref: string }) {
   const pathname = usePathname();
-  return navLinks(faqHref).map(({ href, label }) => {
+  return useNavLinks(faqHref).map(({ href, label }) => {
     const current = isCurrent(pathname, href);
     return (
       <Link
@@ -39,7 +51,7 @@ export function DesktopLinks({ faqHref }: { faqHref: string }) {
 
 export function AccountLink({ signIn }: { signIn: boolean }) {
   const pathname = usePathname();
-  const member = useSyncExternalStore(never, isMember, () => false);
+  const member = useMember();
   // The dashboard doesn't need a button to itself, and pages without a sign in button only show one to members.
   if (pathname === "/manage" || (!member && !signIn)) return null;
   // The dashboard is personal, so it is not fetched ahead of time.
