@@ -15,7 +15,8 @@ export function BriefFrame({ html, title }: { html: string; title: string }) {
 
     const fit = () => {
       const root = el.contentDocument?.documentElement;
-      if (root) el.style.height = `${root.scrollHeight}px`;
+      // Rounded up: scrollHeight can be half a pixel short, and a frame that can scroll at all swallows the reader's first scroll.
+      if (root) el.style.height = `${Math.ceil(root.getBoundingClientRect().height)}px`;
     };
     // The frame can finish loading before React attaches, so also fit once straight away.
     const onLoad = () => {
