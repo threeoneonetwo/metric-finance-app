@@ -248,6 +248,8 @@ async function build(symbol: string, sessionDate: string): Promise<InstantExplai
 
   const raw = await write({
     session: sessionLabel(session.date),
+    // Without it the writer guessed: one December 31, 2026 headline said "the last day of 2024".
+    sessionYear: Number(session.date.slice(0, 4)),
     todayInNewYork: sessionLabel(newYorkNow().date),
     marketChangePercentSP500: round(marketChange),
     stock: {
