@@ -23,6 +23,8 @@ export async function sendDigestToSubscriber(input: {
   facts: BriefFacts;
   baseUrl: string;
   cache?: BriefCache;
+  /** When writing must be finished (see writeBrief). */
+  deadline?: number;
 }) {
   const tickers = input.subscriber.tickers.filter((ticker) => input.facts.tickers.has(ticker));
   if (tickers.length === 0) return { sent: false, reason: "no-data" as const };
@@ -30,7 +32,7 @@ export async function sendDigestToSubscriber(input: {
   const key = tickers.join(",");
   let pending = input.cache?.get(key);
   if (!pending) {
-    pending = writeBrief(input.facts, tickers);
+    pending = writeBrief(input.facts, tickers, input.deadline);
     input.cache?.set(key, pending);
   }
   const brief = await pending;
