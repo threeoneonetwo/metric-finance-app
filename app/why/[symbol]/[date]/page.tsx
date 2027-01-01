@@ -4,7 +4,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { getWhyPage, listRecentWhyPages, listWhyPagesForSymbol } from "@/db/why";
+import { getWhyPage, listWhyPagesForDay, listWhyPagesForSymbol } from "@/db/why";
 import { PageShell, SignupCta, SITE } from "@/components/page-shell";
 import { WhyCard, whyHref } from "@/components/why-card";
 import { PriceChart } from "@/components/price-chart";
@@ -56,12 +56,12 @@ export default async function WhyPage({ params }: Props) {
   if (!found) notFound();
   const { entry, page } = found;
   const { explainer } = page;
-  const [history, recent, prices] = await Promise.all([listWhyPagesForSymbol(entry.stock.symbol), listRecentWhyPages(300), getPriceHistory(entry.stock.symbol, 90, { daily: true })]);
+  const [history, thatDay, prices] = await Promise.all([listWhyPagesForSymbol(entry.stock.symbol), listWhyPagesForDay(page.sessionDate, 9), getPriceHistory(entry.stock.symbol, 90, { daily: true })]);
   // The month leading up to this day, plus the few days after it when they exist, so the move sits in context.
   const dayIndex = prices.findIndex((day) => day.date === page.sessionDate);
   const window = dayIndex < 0 ? [] : prices.slice(Math.max(0, dayIndex - 24), dayIndex + 6);
   const earlier = history.filter((item) => item.sessionDate !== page.sessionDate).slice(0, 8);
-  const sameDay = recent.filter((item) => item.sessionDate === page.sessionDate && item.symbol !== page.symbol).slice(0, 8);
+  const sameDay = thatDay.filter((item) => item.symbol !== page.symbol).slice(0, 8);
   const title = question(entry.name, entry.stock.symbol, explainer.changePercent, page.sessionDate);
 
   const article = {
