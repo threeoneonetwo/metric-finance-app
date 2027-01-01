@@ -1,6 +1,6 @@
 "use client";
 
-// The homepage. From top to bottom: a hero with the daily brief signup and the day's biggest moves, the stock search, what is in the brief, our promises, FAQ and a final call to action.
+// The homepage. From top to bottom: a hero with the daily brief signup beside a preview of the brief, then the day's biggest moves, the stock search, what is in the brief, our promises, FAQ and a final call to action.
 import { FormEvent, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -9,6 +9,7 @@ import { SiteFooter } from "./site-footer";
 import { SiteHeader } from "./site-header";
 import styles from "./newsletter-landing.module.css";
 import { StockPicker } from "./stock-picker";
+import { BriefPreview } from "./brief-preview";
 import { InstantExplainer } from "./instant-explainer";
 import { MoversStrip, type Mover } from "./movers-strip";
 import { ProgressButton } from "./motion/progress-button";
@@ -122,8 +123,16 @@ export function NewsletterLanding({ movers = [] }: { movers?: Mover[] }) {
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    // The button is always live, so a tap with something missing says what it is and puts the cursor there.
+    const form = event.currentTarget;
     if (picks.length === 0) {
       setError("Pick at least one stock first.");
+      form.querySelector<HTMLInputElement>('input[role="combobox"]')?.focus();
+      return;
+    }
+    if (!email.trim()) {
+      setError("Add your email so we know where to send it.");
+      form.querySelector<HTMLInputElement>('input[type="email"]')?.focus();
       return;
     }
     // Shape and typo checks happen here for instant feedback; the server also checks for a real mail server.
@@ -186,6 +195,7 @@ export function NewsletterLanding({ movers = [] }: { movers?: Mover[] }) {
       <section id="top" className={styles.hero}>
 
         <div className={styles.heroInner}>
+          <div className={styles.heroMain}>
           <h1 className={styles.fadeUp} style={{ animationDelay: "0ms" }}>Your stocks,<br />in plain English</h1>
           <p className={styles.heroCopy}>Pick up to {stocksInWords(limits.stocks)} stocks you own or watch and every trading day at 5 PM ET we explain what moved and why without the jargon</p>
 
@@ -212,6 +222,7 @@ export function NewsletterLanding({ movers = [] }: { movers?: Mover[] }) {
                     label={`Step 1 · Pick up to ${stocksInWords(limits.stocks)} stocks you own or watch`}
                     mobileLabel={`Step 1 · Pick up to ${stocksInWords(limits.stocks)} stocks`}
                     maxPicks={Math.max(limits.stocks, picks.length)}
+                    invalid={Boolean(error) && picks.length === 0}
                   />
 
                   <div className={styles.emailStep}>Step 2 · Where should we send it?</div>
@@ -222,12 +233,12 @@ export function NewsletterLanding({ movers = [] }: { movers?: Mover[] }) {
                       onChange={(event) => { setEmail(event.target.value); setError(""); setNudgeHint(false); }}
                       placeholder="you@email.com"
                       aria-label="Email address"
-                      className={error ? styles.inputError : ""}
+                      className={error && picks.length > 0 ? styles.inputError : ""}
                     />
                     <ProgressButton
                       ref={submitRef}
                       type="submit"
-                      disabled={!emailValid || picks.length === 0 || submitting || sent}
+                      disabled={submitting || sent}
                       state={sent ? "done" : submitting ? "busy" : "idle"}
                       busyLabel="Signing you up…"
                       doneLabel="Check your inbox"
@@ -236,12 +247,15 @@ export function NewsletterLanding({ movers = [] }: { movers?: Mover[] }) {
                     </ProgressButton>
                   </div>
                   <EmailHint email={email} urgent={nudgeHint} className={styles.note} onUse={(fixed) => { setEmail(fixed); setError(""); setNudgeHint(false); }} />
-                  <p className={error ? styles.error : styles.note}>{error || "Free. One short email each trading day after the close. Unsubscribe in one click."}</p>
+                  <p className={error ? styles.error : styles.note} role={error ? "alert" : undefined}>{error || "Free. One short email each trading day after the close. Unsubscribe in one click."}</p>
                   <Link href="/brief" className={styles.sampleLink}>Read a sample brief <ArrowRight size={14} /></Link>
                 </form>
               )}
             </div>
           </div>
+          </div>
+
+          <BriefPreview />
         </div>
 
         {/* Popular stocks with their move at the last close, so it's obvious the site is fresh every trading day. */}

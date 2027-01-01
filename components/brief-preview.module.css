@@ -1,0 +1,37 @@
+/* The sample brief beside the homepage signup form. */
+.wrap { min-width: 0; margin: 0; text-align: left; }
+.card { position: relative; overflow: hidden; height: 540px; border: 1px solid #27365a; border-radius: 20px; background: #090e1a; box-shadow: 0 30px 80px rgba(0, 0, 0, .5), 0 0 70px rgba(122, 162, 255, .1); transition: transform 250ms cubic-bezier(.16, 1, .3, 1), border-color 200ms ease; }
+.card:hover { transform: translateY(-4px); border-color: #3b4f86; }
+.head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 24px; border-bottom: 1px solid #1d2740; background: #0c1324; color: #cfdcff; font-size: 13px; font-weight: 700; }
+.head em { padding: 3px 9px; border: 1px solid #2b3a66; border-radius: 999px; color: #b3c9ff; font-size: 12px; font-style: normal; font-weight: 600; }
+.body { padding: 22px 24px 0; }
+.body p { margin: 0; }
+.body .subject { color: #fff; font-family: var(--font-display, inherit); font-size: 22px; font-weight: 800; line-height: 1.2; letter-spacing: -.02em; }
+.body .summary { margin-top: 10px; color: #c3cce0; font-size: 15px; line-height: 1.55; }
+.body .label { margin: 22px 0 6px; color: #6fe0dd; font-family: ui-monospace, Menlo, monospace; font-size: 12px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
+.list { margin: 0; padding: 0; list-style: none; }
+.list li { display: grid; grid-template-columns: 48px 56px minmax(0, 1fr); align-items: baseline; gap: 8px; padding: 8px 0; border-top: 1px solid #141d33; }
+.list li:first-child { border-top: 0; }
+.list strong, .up, .down { font-family: ui-monospace, Menlo, monospace; font-size: 14px; font-weight: 700; }
+.list strong { color: #fff; }
+.up { color: #3fd68f; }
+.down { color: #ff7a7a; }
+.signal { color: #b4bfd6; font-size: 14px; line-height: 1.4; }
+.body .story { margin-top: 2px; color: #fff; font-size: 17px; font-weight: 700; line-height: 1.3; letter-spacing: -.01em; }
+.body .text { margin-top: 8px; color: #b4bfd6; font-size: 14px; line-height: 1.6; }
+.body .text strong { color: #fff; }
+/* The brief runs on past the card: it fades out under "Keep reading", whose link covers the whole card. */
+.card .more { position: absolute; inset: 0; display: flex; align-items: flex-end; justify-content: center; gap: 6px; padding-bottom: 18px; border-radius: inherit; background: linear-gradient(to top, #090e1a 48px, rgba(9, 14, 26, 0) 150px); color: #dbe5ff; font-size: 14px; font-weight: 700; }
+.card .more svg { margin-bottom: 3px; transition: transform 150ms cubic-bezier(.16, 1, .3, 1); }
+.card .more:hover svg { transform: translateX(3px); }
+.card .more:focus-visible { outline: 2px solid #8fa8fa; outline-offset: -4px; }
+.wrap figcaption { margin-top: 12px; color: #8b98b8; font-size: 12px; text-align: center; }
+/* Narrower cards wrap more lines, so they get more room to show every stock. */
+@media (max-width: 1199px) { .card { height: 590px; } }
+@media (max-width: 1023px) {
+  .card { height: 650px; }
+  .wrap { margin-top: 44px; }
+  .head { padding: 13px 18px; }
+  .body { padding: 20px 18px 0; }
+}
+@media (prefers-reduced-motion: reduce) { .card, .card .more svg { transition: none; } .card:hover { transform: none; } }

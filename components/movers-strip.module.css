@@ -1,5 +1,5 @@
 /* The homepage "biggest moves at the last close" row. */
-.wrap { max-width: 980px; margin: 56px auto 0; text-align: left; container-type: inline-size; }
+.wrap { max-width: 1152px; margin: 56px auto 0; text-align: left; container-type: inline-size; }
 .head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
 .head h2 { margin: 0; color: #fff; font-size: 18px; font-weight: 800; letter-spacing: -.01em; }
 .head span { color: #9aa8c8; font-size: 13.5px; }
