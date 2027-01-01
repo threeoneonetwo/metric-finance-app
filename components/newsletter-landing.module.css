@@ -64,6 +64,7 @@
 .searchWrap { position: relative; }
 .searchControl { display: flex; align-items: center; gap: 16px; height: 68px; padding: 0 22px; border: 1px solid #161f35; background: var(--panel); color: #8b98b8; transition: border-color .15s ease; }
 .searchControl.controlFocused { border-color: #334162; }
+.searchControl.controlInvalid { border-color: #6b2f2f; }
 .searchControl input { flex: 1; min-width: 0; height: 100%; border: 0; outline: 0; background: transparent; color: #fff; font-size: 17px; }
 .searchControl input::placeholder { color: #49587c; }
 .searchControl input:disabled { cursor: not-allowed; }
@@ -102,8 +103,9 @@
 .emailRow input { flex: 1; min-width: 0; height: 64px; padding: 0 22px; border: 1px solid #161f35; outline: 0; background: var(--panel); color: #fff; font-size: 16px; }
 .emailRow input:focus { border-color: #334162; }
 .emailRow input.inputError { border-color: #6b2f2f; }
-.emailRow button { height: 64px; padding: 0 40px; border: 0; background: #fff; color: #05070d; cursor: pointer; font-size: 12.5px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; transition: transform 150ms cubic-bezier(0.16, 1, 0.3, 1), background-color 150ms ease; }
-.emailRow button:hover:not(:disabled) { transform: translateY(-2px); }
+/* Bright from the start, before anything is filled in, in the same blue as the signup button on the /why pages. */
+.emailRow button { height: 64px; padding: 0 32px; border: 0; background: linear-gradient(135deg, #8fb0ff, #6f8cff); color: #05070d; box-shadow: 0 10px 30px rgba(111, 140, 255, .35); cursor: pointer; font-size: 13px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; transition: transform 150ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 150ms ease; }
+.emailRow button:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 14px 38px rgba(111, 140, 255, .5); }
 .emailRow button:active:not(:disabled) { transform: translateY(0); }
 .emailRow button:disabled { background: #182239; color: #627194; cursor: not-allowed; }
 .note, .error { margin: 14px 0 0; font-size: 13px; line-height: 1.5; }
@@ -622,3 +624,19 @@ a:hover .briefingLatestCta svg { transform: translateX(3px); }
 .ctaPanel h2 { max-width: 780px; margin-right: auto; margin-left: auto; white-space: normal; text-wrap: balance; }
 @media (max-width: 760px) { .ctaPanel h2 { font-size: clamp(28px, 8vw, 40px); } }
 @media (max-width: 520px) { .watchMovesHead { flex-direction: column; gap: 0; margin-bottom: 14px; } .watchMovesHead .briefingHeading { margin-bottom: 2px; } .watchMovesHead { align-items: stretch; text-align: left; } .watchMovesMeta { width: 100%; justify-content: space-between; } .watchEditor { padding: 14px; } .watchEditor .manageActions .pillButton { width: 100%; min-height: 48px; } }
+
+/* Homepage top on wide screens: the signup on the left, a preview of the brief on the right. Below 1024px the site sits in
+   a phone width column, so the preview follows the form there. */
+.heroMain { min-width: 0; }
+@media (min-width: 1024px) {
+  .hero { padding-top: 64px; padding-bottom: 88px; }
+  .heroInner { display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr); align-items: start; gap: clamp(36px, 5vw, 72px); max-width: 1152px; text-align: left; }
+  .hero h1 { margin: 0 0 20px; font-size: clamp(54px, 5.5vw, 76px); }
+  .heroCopy { max-width: 520px; margin: 0 0 36px; font-size: 18px; line-height: 1.6; }
+  .heroMain .stepRow, .heroMain .emailStep { letter-spacing: .08em; }
+  .heroMain .emailStep { margin-top: 26px; }
+  .heroMain .searchControl, .heroMain .emailRow input, .heroMain .emailRow button { height: 60px; }
+  .heroMain .emailRow button { padding: 0 26px; }
+}
+/* Tablets show the site in a phone width column: keep the headline on two lines there too. */
+@media (min-width: 761px) and (max-width: 1023px) { .hero h1 { font-size: 48px; } }

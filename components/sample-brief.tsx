@@ -5,22 +5,7 @@ import { SiteFooter } from "./site-footer";
 import { SiteHeader } from "./site-header";
 import { SpotGlow } from "./spot-glow";
 import styles from "./sample-brief.module.css";
-
-const SHOWCASE_WATCHLIST = [
-  { ticker: "NVDA", change: "+3.1%", up: true, signal: "Big customers are spending more on AI chips" },
-  { ticker: "TSLA", change: "-2.4%", up: false, signal: "Fewer cars delivered than hoped" },
-  { ticker: "AAPL", change: "+1.2%", up: true, signal: "Subscriptions keep growing" },
-  { ticker: "JPM", change: "-0.6%", up: false, signal: "Waiting on interest rate news" },
-  { ticker: "MSFT", change: "+0.4%", up: true, signal: "Nothing material today" },
-] as const;
-
-const SHOWCASE_LEAD = [
-  ["What happened.", "Several of the biggest cloud companies raised how much they plan to spend on AI data centers, and a big chunk of that money goes to buying Nvidia's chips."],
-  ["Why it matters.", "Nvidia sells to a small group of huge customers, so when they spend more, its sales can jump. Picture a pizza shop that just learned the three biggest offices in town are ordering for every meeting."],
-  ["What it changes.", "Expectations for Nvidia's sales over the next few quarters went up. Stock prices lean on the future, so anything that makes that future look bigger moves the price today."],
-  ["What it doesn't prove.", "That the spending will pay off for those customers, or that it lasts. Plans can change fast."],
-  ["Next checkpoint.", "Nvidia's next earnings report, when we see if orders really grew."],
-] as const;
+import { SHOWCASE_LEAD, SHOWCASE_STORY_TITLE, SHOWCASE_SUBJECT, SHOWCASE_SUMMARY, SHOWCASE_WATCHLIST } from "@/lib/sample-brief-data";
 
 const SHOWCASE_REST = [
   { ticker: "TSLA", change: "-2.4%", up: false, text: "Tesla slipped after delivering fewer cars than analysts hoped. One quarter is a snapshot, not the whole story, but it puts pressure on the next report to show a rebound." },
@@ -69,12 +54,12 @@ export function SampleBrief() {
           </div>
           <div className={styles.mailMeta}>
             <div className={styles.mailFrom}><strong>Today&apos;s brief</strong><span>Posted at 5:00 PM ET</span></div>
-            <div className={styles.mailSubject}>Chip stocks had a day. Here&apos;s why.</div>
+            <div className={styles.mailSubject}>{SHOWCASE_SUBJECT}</div>
           </div>
           <div className={styles.mailBody}>
             <div className={styles.mailSection}>
               <div className={styles.mailLabel}>Today in one sentence</div>
-              <p className={styles.mailLead}>Chip stocks had the big day after cloud giants said they will spend more on AI hardware. Nvidia jumped while the rest of your list barely moved, so this was a sector story, not a market wide one.</p>
+              <p className={styles.mailLead}>{SHOWCASE_SUMMARY}</p>
             </div>
 
             <div className={styles.mailSection}>
@@ -90,7 +75,7 @@ export function SampleBrief() {
 
             <div className={styles.mailSection}>
               <div className={styles.mailLabel}>The one change worth understanding</div>
-              <h3 className={styles.mailStoryTitle}>Nvidia jumped because its biggest customers are spending more</h3>
+              <h3 className={styles.mailStoryTitle}>{SHOWCASE_STORY_TITLE}</h3>
               {SHOWCASE_LEAD.map(([lead, text]) => (
                 <p className={styles.mailStory} key={lead}><strong>{lead}</strong> {text}</p>
               ))}

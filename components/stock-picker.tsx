@@ -14,9 +14,11 @@ type StockPickerProps = {
   mobileLabel: string;
   /** Watchlist size for this reader (see lib/plan.ts). */
   maxPicks?: number;
+  /** Marks the search box when the form was sent without a stock. */
+  invalid?: boolean;
 };
 
-export function StockPicker({ picks, onPicksChange, label, mobileLabel, maxPicks = MAX_PICKS }: StockPickerProps) {
+export function StockPicker({ picks, onPicksChange, label, mobileLabel, maxPicks = MAX_PICKS, invalid = false }: StockPickerProps) {
   const [query, setQuery] = useState("");
   const [focused, setFocused] = useState(false);
   const [remote, setRemote] = useState<Stock[]>([]);
@@ -77,7 +79,7 @@ export function StockPicker({ picks, onPicksChange, label, mobileLabel, maxPicks
       </div>
 
       <div className={styles.searchWrap}>
-        <div className={`${styles.searchControl} ${focused && !isFull ? styles.controlFocused : ""}`}>
+        <div className={`${styles.searchControl} ${focused && !isFull ? styles.controlFocused : ""} ${invalid ? styles.controlInvalid : ""}`}>
           <Search size={19} aria-hidden="true" />
           <input
             value={query}
