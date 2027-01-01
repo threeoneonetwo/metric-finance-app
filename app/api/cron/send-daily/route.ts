@@ -10,8 +10,11 @@ import { briefsPaused } from "@/lib/newsletter/paused";
 import { isTradingDayInNewYork } from "@/lib/market-calendar";
 
 export const maxDuration = 300;
+// Writing stops here, leaving time to email the last brief and record the run.
+const WRITING_BUDGET_MS = 270_000;
 
 export async function GET(request: Request) {
+  const deadline = Date.now() + WRITING_BUDGET_MS;
   const authHeader = request.headers.get("authorization");
   const secret = process.env.CRON_SECRET;
   if (!secret || authHeader !== `Bearer ${secret}`) {
@@ -64,7 +67,7 @@ export async function GET(request: Request) {
   const worker = async () => {
     for (let subscriber = queue.shift(); subscriber; subscriber = queue.shift()) {
       try {
-        const result = await sendDigestToSubscriber({ subscriber, facts, baseUrl, cache });
+        const result = await sendDigestToSubscriber({ subscriber, facts, baseUrl, cache, deadline });
         if (result.sent) sentIds.push(subscriber.id);
         else if (result.reason === "no-brief") noBrief += 1;
         else if (result.reason === "no-data") noData += 1;

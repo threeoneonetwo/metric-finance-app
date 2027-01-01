@@ -6,6 +6,13 @@ import { money } from "./render-brief";
 const ANTHROPIC_URL = "https://api.anthropic.com/v1/messages";
 const MODEL = process.env.CLAUDE_MODEL ?? "claude-haiku-4-5";
 
+// Five stocks take 40 to 45 seconds to write. The old 45 second limit cost a reader their brief on December 29 and 31, 2026.
+const ATTEMPT_MS = 90_000;
+// Two full attempts, used when the caller has no deadline of its own.
+const DEFAULT_BUDGET_MS = 2 * ATTEMPT_MS + 5_000;
+// With less time than this left, another attempt would only be cut off.
+const MIN_ATTEMPT_MS = 20_000;
+
 const SYSTEM_PROMPT = `You write the Metric Finance daily brief for young adults who are new to investing. Write like a smart, warm friend: short sentences, plain words, a little playful, never cringe. No emojis. Never use dashes or hyphens anywhere: not as punctuation and not inside words (write "large scale", not "large-scale"). Write dates in words, like "November 2, 2026", never as 2026-11-02.
 
 Amounts are always digits and symbols, never words: "19%" not "19 percent", "$7.8B" not "7.8 billion dollars", "$805M" not "805 million", "$40" not "40 dollars", "62¢ of every $1" not "62 cents of every dollar". Every amount of money has its $ sign.
@@ -64,7 +71,7 @@ function describe(facts: BriefFacts, tickers: string[]) {
   };
 }
 
-async function callModel(payload: unknown, apiKey: string, tickerCount: number) {
+async function callModel(payload: unknown, apiKey: string, tickerCount: number, timeoutMs: number) {
   const response = await fetch(ANTHROPIC_URL, {
     method: "POST",
     headers: { "content-type": "application/json", "x-api-key": apiKey, "anthropic-version": "2023-06-01" },
@@ -77,7 +84,7 @@ async function callModel(payload: unknown, apiKey: string, tickerCount: number) 
       tool_choice: { type: "tool", name: "write_brief" },
       messages: [{ role: "user", content: `Write today's brief for this reader's stocks, in this order.\n\n${JSON.stringify(payload, null, 2)}` }],
     }),
-    signal: AbortSignal.timeout(tickerCount > 5 ? 90000 : 45000),
+    signal: AbortSignal.timeout(timeoutMs),
   });
 
   if (!response.ok) {
@@ -92,24 +99,29 @@ export function hasBriefWriterConfig() {
   return Boolean(process.env.ANTHROPIC_API_KEY);
 }
 
-export async function writeBrief(facts: BriefFacts, wantedTickers: string[]): Promise<Brief | null> {
+/** Writes one brief, or returns null. `deadline` is when the caller's function must be done with it, so a retry never runs past the time limit. */
+export async function writeBrief(facts: BriefFacts, wantedTickers: string[], deadline = Date.now() + DEFAULT_BUDGET_MS): Promise<Brief | null> {
   const apiKey = process.env.ANTHROPIC_API_KEY;
   const tickers = wantedTickers.filter((ticker) => facts.tickers.has(ticker));
   if (!apiKey || tickers.length === 0) return null;
 
   const payload = describe(facts, tickers);
 
-  // One retry: a rare malformed answer should not cost a subscriber their brief.
+  // One retry: a rare malformed answer or a slow call should not cost a subscriber their brief.
   for (let attempt = 0; attempt < 2; attempt += 1) {
+    const timeLeft = deadline - Date.now();
+    if (timeLeft < MIN_ATTEMPT_MS) {
+      console.error(`write-brief: no time left for attempt ${attempt + 1}`);
+      return null;
+    }
     try {
-      const raw = await callModel(payload, apiKey, tickers.length);
+      const raw = await callModel(payload, apiKey, tickers.length, Math.min(ATTEMPT_MS, timeLeft));
       if (!raw) return null;
       const checked = validateBrief(raw, tickers);
       if (checked.ok) return checked.brief;
       console.error(`write-brief: rejected output (${checked.reason}), attempt ${attempt + 1}`);
     } catch (error) {
-      console.error("write-brief: request failed", error);
-      return null;
+      console.error(`write-brief: request failed, attempt ${attempt + 1}:`, error instanceof Error ? `${error.name}: ${error.message}` : error);
     }
   }
   return null;
