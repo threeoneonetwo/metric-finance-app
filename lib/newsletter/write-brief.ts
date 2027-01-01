@@ -1,11 +1,14 @@
 import { BRIEF_TOOL_SCHEMA, validateBrief, type Brief } from "./brief-schema";
 import type { BriefFacts } from "./brief-data";
 import type { Fundamentals } from "./fundamentals";
+import { money } from "./render-brief";
 
 const ANTHROPIC_URL = "https://api.anthropic.com/v1/messages";
 const MODEL = process.env.CLAUDE_MODEL ?? "claude-haiku-4-5";
 
 const SYSTEM_PROMPT = `You write the Metric Finance daily brief for young adults who are new to investing. Write like a smart, warm friend: short sentences, plain words, a little playful, never cringe. No emojis. Never use dashes or hyphens anywhere: not as punctuation and not inside words (write "large scale", not "large-scale"). Write dates in words, like "November 2, 2026", never as 2026-11-02.
+
+Amounts are always digits and symbols, never words: "19%" not "19 percent", "$7.8B" not "7.8 billion dollars", "$805M" not "805 million", "$40" not "40 dollars", "62¢ of every $1" not "62 cents of every dollar". Every amount of money has its $ sign.
 
 Hard rules:
 - The subject is a plain specific headline for the email. The hook is the curiosity line for the dashboard: it teases the story without giving away the answer.
@@ -16,26 +19,26 @@ Hard rules:
 - Every number, date and event must come from the data.
 - The lead story is the single most material story across the reader's stocks: prefer a big move that headlines can explain over a small move.
 - "Today in one sentence" must say whether the main move was one company, a sector, or the whole market, using the market change and the sector of each stock.
-- The "rest" section must never retell the lead story. On a quiet day (move under about 0.7 percent and no relevant news) write one short line such as "Quiet day. Nothing material."
+- The "rest" section must never retell the lead story. On a quiet day (move under about 0.7% and no relevant news) write one short line such as "Quiet day. Nothing material."
 - The "idea" teaches exactly one concept that comes out of the lead story, and must make sense to someone who never saw the brief.
 - "What to watch next": use the next earnings date and the analyst estimates in the data when present. If no dates exist, say what kind of event to watch without inventing one.
-- "numbers": one entry per stock, in the order given. "business" reads that stock's latestReport in plain words: is it selling more than a year ago, how much of each dollar of sales it keeps as profit (explain margin simply, like "keeps 62 cents of every dollar"), and how its cash compares with its debt. Round big numbers ("about 96 billion dollars") and name the period ("the quarter that ended July 26"). If latestReport is null, write an empty string. "rivals" compares the stock with its rivals in the data: say whether today's move was just this company or the whole group, and how its sales growth and margin compare. If rivals is empty, write an empty string. Never call a company a good or bad investment.
+- "numbers": one entry per stock, in the order given. "business" reads that stock's latestReport in plain words: is it selling more than a year ago, how much of each $1 of sales it keeps as profit (explain margin simply, like "keeps 62¢ of every $1"), and how its cash compares with its debt. Copy the money amounts exactly as the data writes them ("$96.2B"), since the same figures sit in a table right above, and name the period ("the quarter that ended July 26"). If latestReport is null, write an empty string. "rivals" compares the stock with its rivals in the data: say whether today's move was just this company or the whole group, and how its sales growth and margin compare. If rivals is empty, write an empty string. Never call a company a good or bad investment.
 - Word counts: one sentence 25 to 40 words. Lead about 150 words across its five parts. Each non quiet "rest" entry 25 to 40 words. Idea 40 to 60 words. Each "business" and "rivals" 20 to 40 words.`;
 
-// Billions with two decimals, which the model rounds into plain words.
-const billions = (value: number | null) => (value === null ? null : Number((value / 1e9).toFixed(2)));
+// Money exactly as the brief's table shows it ("$7.8B"), so the sentence and the table never disagree.
+const amount = (value: number | null) => (value === null ? null : money(value));
 
-// A company's latest report in the form the model reads best: words for the date, billions for money.
+// A company's latest report in the form the model reads best: words for the date, short amounts for money.
 function reportFor(report: Fundamentals) {
   return {
     periodEnded: new Intl.DateTimeFormat("en-US", { timeZone: "UTC", month: "long", day: "numeric", year: "numeric" }).format(new Date(`${report.periodEnd}T00:00:00Z`)),
-    revenueBillions: billions(report.revenue),
+    revenue: amount(report.revenue),
     revenueGrowthVsYearAgoPercent: report.revenueGrowthPercent,
-    netIncomeBillions: billions(report.netIncome),
+    netIncome: amount(report.netIncome),
     netMarginPercent: report.netMarginPercent,
     operatingMarginPercent: report.operatingMarginPercent,
-    cashBillions: billions(report.cash),
-    debtBillions: billions(report.debt),
+    cash: amount(report.cash),
+    debt: amount(report.debt),
   };
 }
 

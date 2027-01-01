@@ -1,5 +1,6 @@
 import type { BriefFacts } from "./brief-data";
 import type { Brief } from "./brief-schema";
+import { symbols } from "@/lib/symbols";
 
 const esc = (value: string) => value.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 const FONT = "Arial,Helvetica,sans-serif";
@@ -11,8 +12,8 @@ function move(changePercent: number | null) {
   return { label: `${sign}${changePercent.toFixed(1)}%`, color: changePercent >= 0 ? "#3fae64" : "#c74b4b" };
 }
 
-// Money in short form, like "$96.2B" or "$850M".
-function money(value: number) {
+/** Money in short form, like "$96.2B" or "$850M". */
+export function money(value: number) {
   const abs = Math.abs(value);
   const sign = value < 0 ? "-" : "";
   if (abs >= 1e12) return `${sign}$${(abs / 1e12).toFixed(2)}T`;
@@ -42,6 +43,89 @@ const label = (text: string) =>
 
 const section = (inner: string) =>
   `<tr><td style="padding:24px 0;border-bottom:1px solid #161f35;">${inner}</td></tr>`;
+
+// ---- Number tables. Real tables with fixed column widths, so the columns line up from one stock to the next.
+
+type Cell = { text: string; color?: string };
+type Row = { cells: Cell[]; strong?: boolean };
+
+// Small screens get slightly smaller figures, so six columns fit on a phone. Below about 360px the table scrolls sideways.
+const TABLE_CSS = `<style>@media (max-width:460px){.mf-num,.mf-head{font-size:12px !important;letter-spacing:0 !important}.mf-num:not(:first-child),.mf-head:not(:first-child){padding-left:4px !important}}</style>`;
+
+// The first column names the stock; every other column is a right aligned number. Text must already be escaped.
+// Widths are percentages, one per column.
+function numberTable(head: string[], rows: Row[], widths: number[]) {
+  const columns = widths.map((width) => `<col style="width:${width}%;">`).join("");
+  const titles = head
+    .map((name, index) => `<th scope="col" class="mf-head" style="padding:0 0 8px ${index === 0 ? 0 : 8}px;border-bottom:1px solid #26314f;vertical-align:bottom;text-align:${index === 0 ? "left" : "right"};font-family:${MONO};font-size:12px;line-height:16px;font-weight:normal;letter-spacing:.4px;text-transform:uppercase;color:#9aa6c0;">${name}</th>`)
+    .join("");
+  const body = rows
+    .map((row) => {
+      const weight = row.strong ? "bold" : "normal";
+      const cells = row.cells.map((cell, index) => {
+        const color = cell.color ?? (row.strong || index === 0 ? "#ffffff" : "#b6b8be");
+        const font = `font-family:${MONO};font-size:13px;line-height:18px;font-weight:${weight};color:${color};`;
+        return index === 0
+          ? `<th scope="row" class="mf-num" style="padding:9px 0;border-bottom:1px solid #161f35;text-align:left;${font}">${cell.text}</th>`
+          : `<td class="mf-num" style="padding:9px 0 9px 8px;border-bottom:1px solid #161f35;text-align:right;white-space:nowrap;${font}">${cell.text}</td>`;
+      });
+      return `<tr>${cells.join("")}</tr>`;
+    })
+    .join("");
+  return `<div style="overflow-x:auto;"><table width="100%" cellpadding="0" cellspacing="0" border="0" style="width:100%;min-width:300px;table-layout:fixed;border-collapse:collapse;"><colgroup>${columns}</colgroup><thead><tr>${titles}</tr></thead><tbody>${body}</tbody></table></div>`;
+}
+
+// One table for every stock's latest report, then the plain words reading of each. Text must already be escaped.
+function businessBlock(rows: Array<{ ticker: string; period: string; stats: string[]; note: string }>) {
+  const table = numberTable(
+    ["Stock", "Sales", "vs a year ago", "Profit margin", "Cash", "Debt"],
+    rows.map((row) => ({ strong: true, cells: [row.ticker, ...row.stats].map((text) => ({ text })) })),
+    [13, 19, 14, 16, 19, 19], // Money needs more room than percentages.
+  );
+  const notes = rows
+    .map((row) => `<div style="padding:14px 0 0;">
+        <span style="font-family:${MONO};font-size:14px;font-weight:bold;color:#ffffff;">${row.ticker}</span>
+        <span style="font-family:${FONT};font-size:12px;color:#9aa6c0;padding-left:8px;">${row.period}</span>
+        <p style="margin:4px 0 0;font-family:${FONT};font-size:14px;line-height:22px;color:#b6b8be;">${row.note}</p>
+      </div>`)
+    .join("");
+  return `${table}${notes}`;
+}
+
+const rivalsTable = (rows: Row[]) => numberTable(["Stock", "Today", "Sales growth", "Margin"], rows, [25, 25, 25, 25]);
+
+// ---- Briefs saved before January 2027 keep their old HTML in the database, so they are tidied when they are opened.
+
+const OLD_BUSINESS = /(?:<div style="padding:14px 0;border-top:1px solid #10182b;">\s*<span[^>]*>[^<]*<\/span>\s*<span[^>]*>[^<]*<\/span>\s*<div style="margin-top:2px;">(?:<div style="display:inline-block;[^"]*"><div[^>]*>[^<]*<\/div><div[^>]*>[^<]*<\/div><\/div>){5}<\/div>\s*<p[^>]*>[^<]*<\/p>\s*<\/div>)+/g;
+const OLD_STOCK = /<span[^>]*>([^<]*)<\/span>\s*<span[^>]*>([^<]*)<\/span>\s*<div style="margin-top:2px;">([\s\S]*?)<\/div>\s*<p[^>]*>([^<]*)<\/p>/g;
+const OLD_STAT = /<div style="display:inline-block;[^"]*"><div[^>]*>[^<]*<\/div><div[^>]*>([^<]*)<\/div><\/div>/g;
+const OLD_RIVALS = /<table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr><td style="padding:0 10px 6px 0;[\s\S]*?<\/table>/g;
+
+/** A saved brief ready to show: no old share block, amounts as symbols, and its numbers in proper tables. */
+export function forDisplay(html: string) {
+  const rebuilt = withoutShareBlock(html)
+    .replace(OLD_BUSINESS, (block) =>
+      businessBlock(
+        [...block.matchAll(OLD_STOCK)].map(([, ticker, period, stats, note]) => ({
+          ticker,
+          period,
+          stats: [...stats.matchAll(OLD_STAT)].map((stat) => stat[1]),
+          note: symbols(note, { onlyMoney: true }),
+        })),
+      ),
+    )
+    .replace(OLD_RIVALS, (table) =>
+      rivalsTable(
+        [...table.matchAll(/<tr>([\s\S]*?)<\/tr>/g)].slice(1).map(([, row], index) => ({
+          strong: index === 0,
+          cells: [...row.matchAll(/<td style="[^"]*?;color:([^;"]+);">([^<]*)<\/td>/g)].map(([, color, text], column) => ({ text, color: column === 1 ? color : undefined })),
+        })),
+      ),
+    )
+    // Only the text between tags, never styles or links.
+    .replace(/>([^<]+)</g, (_, text: string) => `>${symbols(text)}<`);
+  return rebuilt.includes(TABLE_CSS) ? rebuilt : rebuilt.replace("</head>", () => `${TABLE_CSS}</head>`);
+}
 
 /** Removes the "share today's idea" block from a brief saved before it was taken out (the page has its own share card). */
 export function withoutShareBlock(html: string) {
@@ -96,29 +180,20 @@ export function renderBriefEmail(input: {
 
   // The business behind each stock: the latest report's numbers, then the plain words reading of them.
   const notes = new Map((brief.numbers ?? []).map((row) => [row.ticker, row]));
-  const business = tickers
-    .flatMap((ticker) => {
-      const report = facts.tickers.get(ticker)?.fundamentals;
-      const note = notes.get(ticker)?.business;
-      if (!report || !note) return [];
-      const stats: Array<[string, string]> = [
-        ["Sales", money(report.revenue)],
-        ["vs a year ago", report.revenueGrowthPercent === null ? "n/a" : percent(report.revenueGrowthPercent)],
-        ["Profit margin", report.netMarginPercent === null ? "n/a" : wholePercent(report.netMarginPercent)],
-        ["Cash", report.cash === null ? "n/a" : money(report.cash)],
-        ["Debt", report.debt === null ? "n/a" : money(report.debt)],
-      ];
-      const cells = stats
-        .map(([name, value]) => `<div style="display:inline-block;margin:8px 20px 0 0;vertical-align:top;"><div style="font-family:${MONO};font-size:10px;letter-spacing:1px;text-transform:uppercase;color:#7d879f;">${esc(name)}</div><div style="font-family:${MONO};font-size:14px;font-weight:bold;color:#ffffff;padding-top:3px;">${esc(value)}</div></div>`)
-        .join("");
-      return [`<div style="padding:14px 0;border-top:1px solid #10182b;">
-        <span style="font-family:${MONO};font-size:14px;font-weight:bold;color:#ffffff;">${esc(ticker)}</span>
-        <span style="font-family:${FONT};font-size:12px;color:#7d879f;padding-left:8px;">Quarter ended ${esc(shortDate(report.periodEnd))}</span>
-        <div style="margin-top:2px;">${cells}</div>
-        <p style="margin:6px 0 0;font-family:${FONT};font-size:14px;line-height:22px;color:#b6b8be;">${esc(note)}</p>
-      </div>`];
-    })
-    .join("");
+  const businessRows = tickers.flatMap((ticker) => {
+    const report = facts.tickers.get(ticker)?.fundamentals;
+    const note = notes.get(ticker)?.business;
+    if (!report || !note) return [];
+    const stats = [
+      money(report.revenue),
+      report.revenueGrowthPercent === null ? "n/a" : percent(report.revenueGrowthPercent),
+      report.netMarginPercent === null ? "n/a" : wholePercent(report.netMarginPercent),
+      report.cash === null ? "n/a" : money(report.cash),
+      report.debt === null ? "n/a" : money(report.debt),
+    ];
+    return [{ ticker: esc(ticker), period: `Quarter ended ${esc(shortDate(report.periodEnd))}`, stats: stats.map(esc), note: esc(note) }];
+  });
+  const business = businessRows.length > 0 ? businessBlock(businessRows) : "";
 
   // How each stock compares with the biggest companies in its industry: today's move, sales growth and margin side by side.
   const rivals = tickers
@@ -130,24 +205,22 @@ export function renderBriefEmail(input: {
         { ticker, change: item.changePercent, growth: item.fundamentals?.revenueGrowthPercent ?? null, margin: item.fundamentals?.netMarginPercent ?? null, self: true },
         ...item.peers.map((peer) => ({ ticker: peer.ticker, change: peer.changePercent, growth: peer.revenueGrowthPercent, margin: peer.netMarginPercent, self: false })),
       ];
-      const head = ["", "Today", "Sales growth", "Margin"]
-        .map((name) => `<td style="padding:0 10px 6px 0;font-family:${MONO};font-size:10px;letter-spacing:1px;text-transform:uppercase;color:#7d879f;">${name}</td>`)
-        .join("");
-      const body = rows
-        .map((row) => {
+      const table = rivalsTable(
+        rows.map((row) => {
           const m = move(row.change);
-          const weight = row.self ? "bold" : "normal";
-          const color = row.self ? "#ffffff" : "#b6b8be";
-          return `<tr>
-            <td style="padding:3px 14px 3px 0;font-family:${MONO};font-size:13px;font-weight:${weight};color:${color};">${esc(row.ticker)}</td>
-            <td style="padding:3px 14px 3px 0;font-family:${MONO};font-size:13px;font-weight:${weight};color:${m.color};">${m.label}</td>
-            <td style="padding:3px 14px 3px 0;font-family:${MONO};font-size:13px;font-weight:${weight};color:${color};">${row.growth === null ? "n/a" : percent(row.growth)}</td>
-            <td style="padding:3px 0;font-family:${MONO};font-size:13px;font-weight:${weight};color:${color};">${row.margin === null ? "n/a" : wholePercent(row.margin)}</td>
-          </tr>`;
-        })
-        .join("");
-      return [`<div style="padding:14px 0;border-top:1px solid #10182b;">
-        <table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr>${head}</tr>${body}</table>
+          return {
+            strong: row.self,
+            cells: [
+              { text: esc(row.ticker) },
+              { text: m.label, color: m.color },
+              { text: row.growth === null ? "n/a" : percent(row.growth) },
+              { text: row.margin === null ? "n/a" : wholePercent(row.margin) },
+            ],
+          };
+        }),
+      );
+      return [`<div style="padding:14px 0 6px;">
+        ${table}
         <p style="margin:8px 0 0;font-family:${FONT};font-size:14px;line-height:22px;color:#b6b8be;">${esc(note)}</p>
       </div>`];
     })
@@ -158,7 +231,7 @@ export function renderBriefEmail(input: {
     .join("");
 
   const html = `<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark"><title>${esc(brief.subject)}</title><meta name="mf-hook" content="${esc(brief.hook ?? "")}"></head>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark"><title>${esc(brief.subject)}</title><meta name="mf-hook" content="${esc(brief.hook ?? "")}">${TABLE_CSS}</head>
 <body style="margin:0;padding:0;background:#05070d;">
 <div style="display:none;max-height:0;overflow:hidden;opacity:0;color:#05070d;">${esc(brief.todayInOneSentence.slice(0, 110))}</div>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:#05070d;"><tr><td align="center" style="padding:28px 16px 40px;">

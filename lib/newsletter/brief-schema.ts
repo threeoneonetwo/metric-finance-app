@@ -1,3 +1,5 @@
+import { symbols } from "@/lib/symbols";
+
 export type Brief = {
   subject: string;
   hook: string;
@@ -84,7 +86,7 @@ export const BRIEF_TOOL_SCHEMA = {
         type: "object",
         properties: {
           ticker: { type: "string" },
-          business: { type: "string", description: "20 to 40 words reading latestReport in plain words: sales growth, how much of each dollar it keeps as profit, cash against debt. Empty string when latestReport is null." },
+          business: { type: "string", description: "20 to 40 words reading latestReport in plain words: sales growth, how much of each $1 it keeps as profit, cash against debt. Write amounts as in the data, like $7.8B and 19%. Empty string when latestReport is null." },
           rivals: { type: "string", description: "20 to 40 words: was today's move this company or its whole group, and how its growth and margin compare with the rivals in the data. Empty string when there are no rivals." },
         },
         required: ["ticker", "business", "rivals"],
@@ -96,8 +98,8 @@ export const BRIEF_TOOL_SCHEMA = {
 
 const words = (text: string) => text.trim().split(/\s+/).filter(Boolean).length;
 
-function clean(text: unknown): string {
-  return typeof text === "string" ? text.replace(/\s*[–—]\s*/g, ", ").replace(/\s+/g, " ").trim() : "";
+function clean(text: unknown, onlyMoney = false): string {
+  return typeof text === "string" ? symbols(text.replace(/\s*[–—]\s*/g, ", ").replace(/\s+/g, " ").trim(), { onlyMoney }) : "";
 }
 
 // Returns a cleaned brief, or a reason it can't be trusted. Word limits have some slack so a good brief isn't thrown away for one extra word.
@@ -153,9 +155,9 @@ export function validateBrief(raw: unknown, tickers: string[]): { ok: true; brie
   if (watchNext.length === 0) return { ok: false, reason: "nothing to watch" };
 
   // Extra sections never sink a brief: rows for unknown stocks or with nothing to say are dropped, and overlong ones are cut.
-  const trim = (text: unknown) => clean(text).split(/\s+/).slice(0, 70).join(" ");
+  const trim = (text: unknown, onlyMoney = false) => clean(text, onlyMoney).split(/\s+/).slice(0, 70).join(" ");
   const numbers = (Array.isArray(value.numbers) ? value.numbers : [])
-    .map((row) => ({ ticker: String(row?.ticker ?? "").toUpperCase(), business: trim(row?.business), rivals: trim(row?.rivals) }))
+    .map((row) => ({ ticker: String(row?.ticker ?? "").toUpperCase(), business: trim(row?.business, true), rivals: trim(row?.rivals) }))
     .filter((row, index, all) => tickers.includes(row.ticker) && (row.business || row.rivals) && all.findIndex((other) => other.ticker === row.ticker) === index)
     .sort((a, b) => tickers.indexOf(a.ticker) - tickers.indexOf(b.ticker));
 
