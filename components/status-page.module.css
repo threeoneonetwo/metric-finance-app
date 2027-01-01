@@ -21,4 +21,5 @@
 .icon { border-radius: 18px; }
 .page .primary, .page .secondary { border-radius: 14px; }
 
-@media (max-width: 760px) { .card h1 { white-space: nowrap; font-size: min(40px, calc((100vw - 88px) / 11)); } }
+/* Up to two balanced lines: some of these titles are too long for one line on a phone. Same size as the account page headings. */
+@media (max-width: 760px) { .card h1 { font-size: clamp(26px, 7.4vw, 34px); text-wrap: balance; } }

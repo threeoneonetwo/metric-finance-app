@@ -391,7 +391,7 @@ a:hover .briefingLatestCta svg { transform: translateX(3px); }
     white-space: nowrap;
   }
   .hero h1 { font-size: min(64px, calc((100vw - 40px) / 8.9)); letter-spacing: -.045em; }
-  .faqInner h2 { font-size: min(36px, calc((100vw - 40px) / 13.6)); }
+  .faqInner h2 { font-size: calc((min(100vw, 430px) - 40px) / 13.6); }
   /* Account and legal page headings: up to two balanced lines at a readable size instead of one tiny line. */
   .manageHeading { font-size: clamp(26px, 7.4vw, 34px); text-wrap: balance; }
   .legal h2 { white-space: nowrap; font-size: min(22px, calc((100vw - 40px) / 19)); }
@@ -416,7 +416,8 @@ a:hover .briefingLatestCta svg { transform: translateX(3px); }
 
 /* ── Hero headline on phones: two lines ("Your stocks," / "in plain English"), sized so the longer line fills the width ── */
 @media (max-width: 760px) {
-  .hero h1 { font-size: min(84px, calc((100vw - 40px) / 6.9)); line-height: .98; letter-spacing: -.05em; }
+  /* The page is never wider than its 430px frame here, so size from the frame, not the screen. */
+  .hero h1 { font-size: calc((min(100vw, 430px) - 40px) / 6.9); line-height: .98; letter-spacing: -.05em; }
 }
 
 /* ── What lands in your inbox: editorial list ── */
