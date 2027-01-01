@@ -6,11 +6,12 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Menu, X } from "lucide-react";
-import { isCurrent, navLinks } from "../site-nav";
+import { isCurrent, useNavLinks } from "../site-nav";
 import styles from "./motion.module.css";
 
 export function MobileMenu({ faqHref }: { faqHref: string }) {
   const pathname = usePathname();
+  const links = useNavLinks(faqHref);
   const [open, setOpen] = useState(false);
   const [toggled, setToggled] = useState(0);
   const [origin, setOrigin] = useState("calc(100% - 18px) -8px");
@@ -61,7 +62,7 @@ export function MobileMenu({ faqHref }: { faqHref: string }) {
         style={{ transformOrigin: origin }}
         className={`${styles.menuPanel} absolute right-0 top-11 w-56 overflow-hidden rounded-2xl border border-[#24304d] bg-[#0f1526] p-2 shadow-2xl shadow-black/60`}
       >
-        {navLinks(faqHref).map(({ href, label }) => (
+        {links.map(({ href, label }) => (
           <Link
             key={href}
             href={href}
