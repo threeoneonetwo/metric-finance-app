@@ -7,7 +7,7 @@ import styles from "./brief-view.module.css";
 const SITE = "https://metricfinance.app";
 const MESSAGE = "I get a free daily brief on why my stocks moved, in plain English. Worth a look:";
 
-type Channel = "native" | "copy" | "whatsapp" | "sms" | "x";
+type Channel = "native" | "copy" | "sms" | "x";
 
 type Props =
   | { page: "brief" }
@@ -64,10 +64,9 @@ export function ShareCard(props: Props) {
       )}
       <div className={styles.shareButtons}>
         <button type="button" className={styles.primary} onClick={share}>Share</button>
+        <a className={styles.message} href={`sms:?&body=${text("sms")}`} onClick={() => track("sms")}>Message</a>
+        <a className={styles.x} href={`https://twitter.com/intent/tweet?text=${text("x")}`} target="_blank" rel="noopener noreferrer" onClick={() => track("x")}>X</a>
         <button type="button" onClick={copy}>{copied ? "Copied" : "Copy link"}</button>
-        <a href={`https://wa.me/?text=${text("whatsapp")}`} target="_blank" rel="noopener noreferrer" onClick={() => track("whatsapp")}>WhatsApp</a>
-        <a href={`sms:?&body=${text("sms")}`} onClick={() => track("sms")}>Message</a>
-        <a href={`https://twitter.com/intent/tweet?text=${text("x")}`} target="_blank" rel="noopener noreferrer" onClick={() => track("x")}>X</a>
       </div>
     </section>
   );

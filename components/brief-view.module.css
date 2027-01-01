@@ -19,6 +19,11 @@
 .shareButtons a:hover, .shareButtons button:hover { transform: translateY(-2px); border-color: #8fa8fa; background: rgba(143, 168, 250, .08); color: #fff; }
 .shareButtons .primary { border-color: #7aa2ff; background: #7aa2ff; color: #05070d; }
 .shareButtons .primary:hover { background: #9bb8ff; color: #05070d; }
+/* Each app's own colors: Messages green, X black with a grey edge so it shows on the dark card. Copy link has no platform, so it stays outlined. */
+.shareButtons .message { border-color: #34c759; background: #34c759; color: #05070d; }
+.shareButtons .message:hover { border-color: #5bd778; background: #5bd778; color: #05070d; }
+.shareButtons .x { border-color: #536471; background: #000; color: #fff; }
+.shareButtons .x:hover { border-color: #8b98a5; background: #16181c; color: #fff; }
 @media (max-width: 760px) {
   .shareButtons > * { flex: 1 1 calc(50% - 8px); }
   .main { padding: 36px 16px 64px; }
