@@ -1,20 +1,20 @@
 /* The homepage "biggest moves at the last close" row. */
 .wrap { max-width: 1152px; margin: 56px auto 0; text-align: left; container-type: inline-size; }
 .head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
-.head h2 { margin: 0; color: #fff; font-size: 18px; font-weight: 800; letter-spacing: -.01em; }
-.head span { color: #9aa8c8; font-size: 13.5px; }
+.head h2 { margin: 0; color: var(--mf-white); font-size: 18px; font-weight: 800; letter-spacing: -.01em; }
+.head span { color: var(--mf-muted); font-size: 13px; }
 .grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; margin: 0; padding: 0; list-style: none; }
 /* Velocity tilt: TiltRow sets --tilt-x (sideways scroll) and --tilt-y (page scroll) while the row moves. */
 .grid li { transform: skew(var(--tilt-x, 0deg), var(--tilt-y, 0deg)); transform-origin: 50% 100%; }
-.card { display: flex; flex-direction: column; gap: 6px; height: 100%; padding: 14px 14px 12px; border: 1px solid #1d2740; border-radius: 16px; background: #090e1a; color: #fff; text-decoration: none; transition: border-color 150ms ease, transform 150ms ease, background-color 150ms ease; }
-.card:hover { border-color: #3b4f86; background: #0c1324; transform: translateY(-2px); }
+.card { display: flex; flex-direction: column; gap: 6px; height: 100%; padding: 14px 14px 12px; border: 1px solid var(--mf-line); border-radius: 16px; background: var(--mf-panel); color: var(--mf-white); text-decoration: none; transition: border-color 150ms ease, transform 150ms ease, background-color 150ms ease; }
+.card:hover { border-color: var(--mf-line-bright); background: var(--mf-raised); transform: translateY(-2px); }
 .top { display: flex; align-items: center; gap: 8px; }
 .top strong { font-family: ui-monospace, Menlo, monospace; font-size: 14px; }
-.up, .down { margin-left: auto; font-family: ui-monospace, Menlo, monospace; font-size: 13.5px; font-weight: 800; }
-.up { color: #3fd68f; }
-.down { color: #ff7a7a; }
-.name { overflow: hidden; color: #9aa8c8; font-size: 12.5px; text-overflow: ellipsis; white-space: nowrap; }
-.why { margin-top: 2px; color: #b3c9ff; font-size: 12.5px; font-weight: 700; }
+.up, .down { margin-left: auto; font-family: ui-monospace, Menlo, monospace; font-size: 13px; font-weight: 800; }
+.up { color: var(--mf-up); }
+.down { color: var(--mf-down); }
+.name { overflow: hidden; color: var(--mf-muted); font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
+.why { margin-top: 2px; color: var(--mf-accent-light); font-size: 12px; font-weight: 700; }
 
 /* Columns follow the space the row actually has, not the screen: on tablets the homepage sits in a narrow column, and six
    columns there squeezed each card to about 50px (December 2026). */

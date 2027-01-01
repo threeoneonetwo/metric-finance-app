@@ -153,7 +153,7 @@ function StockLogo({ symbol, className, fallbackClassName }: { symbol: string; c
       alt=""
       loading="lazy"
       crossOrigin="anonymous"
-      style={dark ? { background: "#05070d" } : undefined}
+      style={dark ? { background: "var(--mf-page)" } : undefined}
       onLoad={onLoad}
       onError={onError}
     />

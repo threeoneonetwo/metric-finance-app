@@ -41,7 +41,7 @@ export function DesktopLinks({ faqHref }: { faqHref: string }) {
         key={href}
         href={href}
         aria-current={current ? "page" : undefined}
-        className={`whitespace-nowrap px-1 py-2 text-base font-medium transition-colors hover:text-white ${current ? "text-white" : "text-[#a9b4cc]"}`}
+        className={`whitespace-nowrap px-1 py-2 text-base font-medium transition-colors hover:text-white ${current ? "text-white" : "text-(--mf-muted)"}`}
       >
         {label}
       </Link>
@@ -59,7 +59,7 @@ export function AccountLink({ signIn }: { signIn: boolean }) {
     <Link
       href={member ? "/manage" : "/manage?signin=1"}
       prefetch={member ? false : undefined}
-      className="flex h-9 items-center whitespace-nowrap rounded-lg border border-[#2b3a66] px-2.5 text-[13px] font-bold text-[#b3c9ff] transition hover:border-[#8fa8fa] hover:bg-[#8fa8fa]/10 hover:text-white lg:ml-2 lg:h-auto lg:rounded-xl lg:px-4 lg:py-2 lg:text-sm"
+      className="flex h-9 items-center whitespace-nowrap rounded-lg border border-(--mf-line-accent) px-2.5 text-[13px] font-bold text-(--mf-accent-light) transition hover:border-(--mf-accent) hover:bg-(--mf-accent)/10 hover:text-white lg:ml-2 lg:h-auto lg:rounded-xl lg:px-4 lg:py-2 lg:text-sm"
       style={{ fontFamily: "Arial, sans-serif" }}
     >
       {member ? "Dashboard" : "Sign in"}

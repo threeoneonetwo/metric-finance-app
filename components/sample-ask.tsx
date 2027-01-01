@@ -99,7 +99,7 @@ export function SampleAsk() {
       </form>
       <p className={styles.askMeta}>
         {nudge ? (
-          <span>This is a sample. <Link href="/#signup" style={{ color: "#b3c9ff" }}>Build your watchlist</Link> to ask about your own stocks.</span>
+          <span>This is a sample. <Link href="/#signup" style={{ color: "var(--mf-accent-light)" }}>Build your watchlist</Link> to ask about your own stocks.</span>
         ) : (
           <span>Answers explain, they never recommend. They can be wrong, and they are not financial advice.</span>
         )}
